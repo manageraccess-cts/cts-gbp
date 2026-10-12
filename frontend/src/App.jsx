@@ -30,7 +30,6 @@ import ClientMyAccount from "./pages/ClientMyAccount";
 
 
 import "./css/global.css";
-import "./css/layout.css";
 
 const getUser = () => {
   const user = localStorage.getItem("user");

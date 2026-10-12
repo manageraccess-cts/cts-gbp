@@ -279,3 +279,3047 @@
     font-size: 30px;
   }
 }
+
+/* =========================================================
+   BUSINESS PROFILE PAGE
+========================================================= */
+
+.client-business-profile-page {
+  padding-bottom: 30px;
+}
+
+/* =========================================================
+   PROFILE HERO
+========================================================= */
+
+.business-profile-hero {
+  position: relative;
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 28px;
+
+  margin-bottom: 22px;
+
+  padding: 24px 28px;
+
+  border:
+    1px solid
+    #dce8f3;
+
+  border-radius: 22px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #ffffff 0%,
+      #f8fcff 54%,
+      #edfaff 100%
+    );
+
+  box-shadow:
+    0 12px 35px
+    rgba(30, 64, 100, 0.065);
+}
+
+.business-profile-hero::after {
+  content: "";
+
+  position: absolute;
+
+  width: 280px;
+  height: 280px;
+
+  right: -100px;
+  top: -120px;
+
+  border-radius: 50%;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(20, 184, 166, 0.12),
+      rgba(14, 165, 233, 0.06) 45%,
+      transparent 72%
+    );
+
+  pointer-events: none;
+}
+
+.business-profile-hero-main {
+  position: relative;
+  z-index: 2;
+
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+
+  gap: 18px;
+}
+
+.business-profile-avatar {
+  width: 76px;
+  height: 76px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 20px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #d9f4ff,
+      #d7f9ee
+    );
+
+  color: #07152f;
+
+  font-size: 30px;
+  font-weight: 950;
+
+  box-shadow:
+    inset 0 0 0 1px
+    rgba(14, 165, 233, 0.05);
+}
+
+.business-profile-hero-info {
+  min-width: 0;
+}
+
+.business-profile-google-badge {
+  width: fit-content;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  margin-bottom: 7px;
+
+  color: #537397;
+
+  font-size: 10px;
+  font-weight: 850;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.055em;
+}
+
+.business-profile-google-g {
+  font-size: 17px;
+
+  font-weight: 950;
+
+  background:
+    conic-gradient(
+      from -45deg,
+      #4285f4 0deg 90deg,
+      #34a853 90deg 180deg,
+      #fbbc05 180deg 270deg,
+      #ea4335 270deg 360deg
+    );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+
+  color: transparent;
+}
+
+.business-profile-hero-info h2 {
+  margin: 0;
+
+  color: #07152f;
+
+  font-size: 24px;
+
+  line-height: 1.15;
+
+  letter-spacing: -0.035em;
+
+  font-weight: 950;
+}
+
+.business-profile-hero-info p {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 7px;
+
+  max-width: 720px;
+
+  margin: 7px 0 0;
+
+  color: #657d9e;
+
+  font-size: 12px;
+
+  line-height: 1.5;
+}
+
+.business-profile-hero-info p
+.business-profile-svg {
+  width: 16px;
+  height: 16px;
+
+  flex-shrink: 0;
+
+  margin-top: 1px;
+}
+
+/* =========================================================
+   HERO META
+========================================================= */
+
+.business-profile-hero-meta {
+  position: relative;
+  z-index: 2;
+
+  flex-shrink: 0;
+
+  display: flex;
+
+  gap: 10px;
+}
+
+.business-profile-hero-meta > div {
+  min-width: 150px;
+
+  padding: 13px 15px;
+
+  border:
+    1px solid
+    #dce8f2;
+
+  border-radius: 13px;
+
+  background:
+    rgba(
+      255,
+      255,
+      255,
+      0.88
+    );
+}
+
+.business-profile-hero-meta span {
+  display: block;
+
+  margin-bottom: 4px;
+
+  color: #7a8da7;
+
+  font-size: 9px;
+  font-weight: 900;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.07em;
+}
+
+.business-profile-hero-meta strong {
+  display: block;
+
+  color: #17304f;
+
+  font-size: 12px;
+
+  line-height: 1.3;
+
+  font-weight: 850;
+}
+
+/* =========================================================
+   SECTIONS
+========================================================= */
+
+.business-profile-section {
+  margin-bottom: 20px;
+
+  padding: 22px;
+
+  border:
+    1px solid
+    #dfe8f2;
+
+  border-radius: 20px;
+
+  background:
+    rgba(
+      255,
+      255,
+      255,
+      0.94
+    );
+
+  box-shadow:
+    0 10px 30px
+    rgba(
+      30,
+      64,
+      100,
+      0.055
+    );
+}
+
+.business-profile-section-header {
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+
+  margin-bottom: 18px;
+}
+
+.business-profile-section-icon {
+  width: 42px;
+  height: 42px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 12px;
+
+  background: #e8f6ff;
+
+  color: #0c8bd0;
+}
+
+.business-profile-section-icon.nature {
+  background: #e9faf4;
+  color: #10a67e;
+}
+
+.business-profile-section-icon.keyword {
+  background: #eef0ff;
+  color: #5558df;
+}
+
+.business-profile-section-icon.services {
+  background: #fff2e3;
+  color: #f28a23;
+}
+
+.business-profile-svg {
+  width: 21px;
+  height: 21px;
+}
+
+.business-profile-section-header h2 {
+  margin: 0;
+
+  color: #09172d;
+
+  font-size: 17px;
+
+  letter-spacing: -0.025em;
+
+  font-weight: 900;
+}
+
+.business-profile-section-header p {
+  margin: 3px 0 0;
+
+  color: #8191a7;
+
+  font-size: 11px;
+
+  line-height: 1.4;
+}
+
+/* =========================================================
+   DETAILS
+========================================================= */
+
+.business-profile-detail-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      2,
+      minmax(
+        0,
+        1fr
+      )
+    );
+
+  gap: 12px;
+}
+
+.business-profile-detail {
+  min-width: 0;
+
+  display: flex;
+  align-items: flex-start;
+
+  gap: 12px;
+
+  min-height: 82px;
+
+  padding: 15px;
+
+  border:
+    1px solid
+    #e2eaf2;
+
+  border-radius: 15px;
+
+  background: #f9fbfd;
+
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.business-profile-detail:hover {
+  border-color: #cdddea;
+
+  background: #ffffff;
+}
+
+.business-profile-detail-featured {
+  border-color: #cfe8f7;
+
+  background:
+    linear-gradient(
+      135deg,
+      #f6fbff,
+      #f4fffc
+    );
+}
+
+.business-profile-detail-icon {
+  width: 34px;
+  height: 34px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 10px;
+
+  background: #e8f5fc;
+
+  color: #188bc3;
+}
+
+.business-profile-detail-icon
+.business-profile-svg {
+  width: 18px;
+  height: 18px;
+}
+
+.business-profile-detail-content {
+  min-width: 0;
+}
+
+.business-profile-detail-content span {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #72839c;
+
+  font-size: 9.5px;
+
+  font-weight: 900;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.065em;
+}
+
+.business-profile-detail-content strong {
+  display: block;
+
+  color: #0e1a2f;
+
+  font-size: 12.5px;
+
+  line-height: 1.4;
+
+  font-weight: 800;
+
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   LOWER TWO COLUMN
+========================================================= */
+
+.business-profile-two-column {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      2,
+      minmax(
+        0,
+        1fr
+      )
+    );
+
+  gap: 20px;
+}
+
+.business-profile-small-section {
+  min-height: 190px;
+}
+
+.business-profile-description {
+  padding: 15px;
+
+  border:
+    1px solid
+    #e6edf4;
+
+  border-radius: 14px;
+
+  background: #f9fbfd;
+
+  color: #526b89;
+
+  font-size: 12.5px;
+
+  line-height: 1.7;
+}
+
+/* =========================================================
+   TAGS
+========================================================= */
+
+.business-profile-tags {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 9px;
+}
+
+.business-profile-tag {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  min-height: 34px;
+
+  padding: 0 12px;
+
+  border-radius: 999px;
+
+  font-size: 11px;
+
+  line-height: 1;
+
+  font-weight: 850;
+}
+
+.business-profile-tag.keyword {
+  border:
+    1px solid
+    #d9e3ff;
+
+  background: #eef4ff;
+
+  color: #315bb4;
+}
+
+.business-profile-tag.service {
+  border:
+    1px solid
+    #d4eee5;
+
+  background: #edfaf5;
+
+  color: #0c8264;
+}
+
+.business-profile-tag-check {
+  width: 18px;
+  height: 18px;
+
+  display: inline-grid;
+  place-items: center;
+
+  border-radius: 50%;
+
+  background: #d6f4e8;
+
+  color: #07946e;
+
+  font-size: 10px;
+
+  font-weight: 950;
+}
+
+.business-profile-empty {
+  color: #8a99ad;
+
+  font-size: 12px;
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1000px) {
+  .business-profile-hero {
+    align-items: flex-start;
+
+    flex-direction: column;
+  }
+
+  .business-profile-hero-meta {
+    width: 100%;
+  }
+
+  .business-profile-hero-meta > div {
+    flex: 1;
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 700px) {
+  .business-profile-hero {
+    padding: 17px;
+
+    border-radius: 17px;
+  }
+
+  .business-profile-hero-main {
+    align-items: flex-start;
+
+    gap: 12px;
+  }
+
+  .business-profile-avatar {
+    width: 54px;
+    height: 54px;
+
+    border-radius: 14px;
+
+    font-size: 22px;
+  }
+
+  .business-profile-hero-info h2 {
+    font-size: 19px;
+  }
+
+  .business-profile-hero-meta {
+    display: grid;
+
+    grid-template-columns:
+      1fr;
+  }
+
+  .business-profile-detail-grid,
+  .business-profile-two-column {
+    grid-template-columns:
+      1fr;
+  }
+
+  .business-profile-section {
+    padding: 16px;
+
+    border-radius: 17px;
+  }
+
+  .business-profile-detail {
+    min-height: 72px;
+
+    padding: 13px;
+  }
+
+  .business-profile-small-section {
+    min-height: unset;
+  }
+}
+
+/* =========================================================
+   SERVICE RENEWAL REMINDER
+========================================================= */
+
+.service-renewal-alert {
+  position: relative;
+
+  display: flex;
+  align-items: flex-start;
+
+  gap: 16px;
+
+  overflow: hidden;
+
+  margin-bottom: 24px;
+
+  padding: 20px 22px;
+
+  border-radius: 20px;
+}
+
+/* =========================================================
+   WARNING - 8 TO 30 DAYS
+========================================================= */
+
+.service-renewal-alert--warning {
+  border: 1px solid #fed7aa;
+
+  background:
+    linear-gradient(
+      135deg,
+      #fffaf4 0%,
+      #fff7ed 100%
+    );
+
+  box-shadow:
+    0 12px 30px
+    rgba(249, 115, 22, 0.08);
+
+  color: #c2410c;
+}
+
+/* =========================================================
+   CRITICAL - 7 DAYS OR LESS
+========================================================= */
+
+.service-renewal-alert--critical {
+  border: 1px solid #fecaca;
+
+  background:
+    linear-gradient(
+      135deg,
+      #fff8f8 0%,
+      #fef2f2 100%
+    );
+
+  box-shadow:
+    0 12px 30px
+    rgba(220, 38, 38, 0.09);
+
+  color: #dc2626;
+}
+
+/* =========================================================
+   EXPIRED
+========================================================= */
+
+.service-renewal-alert--expired {
+  border: 1px solid #fca5a5;
+
+  background:
+    linear-gradient(
+      135deg,
+      #fff5f5 0%,
+      #fee2e2 100%
+    );
+
+  box-shadow:
+    0 12px 30px
+    rgba(185, 28, 28, 0.12);
+
+  color: #b91c1c;
+}
+
+/* =========================================================
+   ALERT ICON
+========================================================= */
+
+.service-renewal-alert-icon {
+  width: 48px;
+  height: 48px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 14px;
+
+  background:
+    rgba(
+      255,
+      255,
+      255,
+      0.78
+    );
+}
+
+.service-renewal-alert-icon svg {
+  width: 25px;
+  height: 25px;
+}
+
+/* =========================================================
+   CONTENT
+========================================================= */
+
+.service-renewal-alert-content {
+  flex: 1;
+
+  min-width: 0;
+}
+
+.service-renewal-alert-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 18px;
+}
+
+.service-renewal-alert-heading span {
+  display: block;
+
+  margin-bottom: 3px;
+
+  font-size: 9px;
+
+  font-weight: 950;
+
+  letter-spacing: 0.08em;
+
+  text-transform: uppercase;
+
+  opacity: 0.75;
+}
+
+.service-renewal-alert-heading h3 {
+  margin: 0;
+
+  color: #7f1d1d;
+
+  font-size: 17px;
+
+  line-height: 1.25;
+
+  letter-spacing: -0.02em;
+
+  font-weight: 900;
+}
+
+.service-renewal-alert--warning
+.service-renewal-alert-heading h3 {
+  color: #9a3412;
+}
+
+.service-renewal-alert-content > p {
+  max-width: 850px;
+
+  margin:
+    8px
+    0
+    0;
+
+  color: #7f4343;
+
+  font-size: 12.5px;
+
+  line-height: 1.6;
+}
+
+.service-renewal-alert--warning
+.service-renewal-alert-content > p {
+  color: #92572c;
+}
+
+/* =========================================================
+   DAYS LEFT BADGE
+========================================================= */
+
+.service-renewal-days {
+  flex-shrink: 0;
+
+  min-height: 31px;
+
+  display: inline-flex;
+  align-items: center;
+
+  padding:
+    0
+    11px;
+
+  border-radius: 999px;
+
+  background: #ffffff;
+
+  color: #dc2626;
+
+  border:
+    1px solid
+    rgba(
+      220,
+      38,
+      38,
+      0.16
+    );
+
+  font-size: 10px;
+
+  font-weight: 950;
+
+  white-space: nowrap;
+}
+
+.service-renewal-alert--warning
+.service-renewal-days {
+  color: #c2410c;
+
+  border-color:
+    rgba(
+      194,
+      65,
+      12,
+      0.16
+    );
+}
+
+/* =========================================================
+   EXPIRY DETAILS
+========================================================= */
+
+.service-renewal-expiry {
+  width: fit-content;
+
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  margin-top: 12px;
+
+  padding:
+    6px
+    10px;
+
+  border-radius: 8px;
+
+  background:
+    rgba(
+      255,
+      255,
+      255,
+      0.65
+    );
+}
+
+.service-renewal-expiry span {
+  color: #8c5b5b;
+
+  font-size: 10px;
+
+  font-weight: 750;
+}
+
+.service-renewal-expiry strong {
+  color: #991b1b;
+
+  font-size: 11px;
+
+  font-weight: 900;
+}
+
+.service-renewal-alert--warning
+.service-renewal-expiry span {
+  color: #98653c;
+}
+
+.service-renewal-alert--warning
+.service-renewal-expiry strong {
+  color: #9a3412;
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 600px) {
+  .service-renewal-alert {
+    padding: 16px;
+
+    gap: 11px;
+
+    border-radius: 16px;
+  }
+
+  .service-renewal-alert-icon {
+    width: 40px;
+    height: 40px;
+
+    border-radius: 11px;
+  }
+
+  .service-renewal-alert-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .service-renewal-alert-heading {
+    display: block;
+  }
+
+  .service-renewal-days {
+    margin-top: 9px;
+  }
+
+  .service-renewal-alert-heading h3 {
+    font-size: 15px;
+  }
+
+  .service-renewal-alert-content > p {
+    font-size: 11.5px;
+  }
+}
+
+/* =========================================================
+   PREMIUM SERVICE STATUS PAGE
+========================================================= */
+
+.client-service-status-page {
+  padding-bottom: 30px;
+}
+
+/* =========================================================
+   MAIN STATUS CARD
+========================================================= */
+
+.service-status-overview {
+  overflow: hidden;
+
+  margin-bottom: 22px;
+
+  padding: 24px;
+
+  border: 1px solid #d8e8ef;
+
+  border-radius: 22px;
+
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(45, 212, 191, 0.10),
+      transparent 30%
+    ),
+    linear-gradient(
+      135deg,
+      #ffffff 0%,
+      #f8fdff 58%,
+      #f0fffb 100%
+    );
+
+  box-shadow:
+    0 14px 36px
+    rgba(30, 64, 100, 0.065);
+}
+
+/* =========================================================
+   TOP STATUS ROW
+========================================================= */
+
+.service-status-top {
+  display: grid;
+
+  grid-template-columns:
+    minmax(310px, 1.65fr)
+    minmax(155px, 0.8fr)
+    minmax(155px, 0.8fr)
+    minmax(210px, 1fr);
+
+  align-items: center;
+
+  gap: 0;
+
+  margin-bottom: 22px;
+}
+
+/* =========================================================
+   ACTIVE STATUS
+========================================================= */
+
+.service-status-active {
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+
+  gap: 18px;
+
+  padding-right: 24px;
+}
+
+.service-status-active-icon {
+  width: 82px;
+  height: 82px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 20px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #e4faf2,
+      #effffa
+    );
+
+  color: #059669;
+
+  font-size: 36px;
+
+  font-weight: 950;
+
+  box-shadow:
+    inset 0 0 0 1px
+    rgba(16, 185, 129, 0.10);
+}
+
+.service-status-active > div:last-child {
+  min-width: 0;
+}
+
+.service-status-active span {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #687c98;
+
+  font-size: 10px;
+
+  font-weight: 950;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.075em;
+}
+
+.service-status-active h2 {
+  margin: 0;
+
+  color: #059669;
+
+  font-size: 34px;
+
+  line-height: 1;
+
+  letter-spacing: -0.045em;
+
+  font-weight: 950;
+
+  text-transform: capitalize;
+}
+
+.service-status-active p {
+  max-width: 380px;
+
+  margin: 9px 0 0;
+
+  color: #64748b;
+
+  font-size: 12px;
+
+  line-height: 1.55;
+}
+
+/* =========================================================
+   DATE BLOCKS
+========================================================= */
+
+.service-status-date {
+  min-height: 105px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  padding: 0 24px;
+
+  border-left: 1px solid #dfe9f2;
+}
+
+.service-status-date-icon {
+  width: 35px;
+  height: 35px;
+
+  display: grid;
+  place-items: center;
+
+  margin-bottom: 10px;
+
+  border-radius: 10px;
+
+  font-size: 16px;
+}
+
+.service-status-date-icon.blue {
+  background: #e5f4ff;
+}
+
+.service-status-date-icon.red {
+  background: #ffe8e8;
+}
+
+.service-status-date > span {
+  margin-bottom: 5px;
+
+  color: #6f8098;
+
+  font-size: 9px;
+
+  font-weight: 950;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.07em;
+}
+
+.service-status-date strong {
+  color: #07152f;
+
+  font-size: 16px;
+
+  line-height: 1.25;
+
+  font-weight: 900;
+}
+
+/* =========================================================
+   DAYS LEFT
+========================================================= */
+
+.service-days-left {
+  min-height: 105px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 15px;
+
+  padding-left: 24px;
+
+  border-left: 1px solid #dfe9f2;
+}
+
+.service-days-circle {
+  position: relative;
+
+  width: 72px;
+  height: 72px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 50%;
+
+  background:
+    conic-gradient(
+      #10b981 0deg 270deg,
+      #d8f5eb 270deg 360deg
+    );
+}
+
+.service-days-circle::after {
+  content: "";
+
+  position: absolute;
+
+  inset: 7px;
+
+  border-radius: 50%;
+
+  background: #f8fffc;
+}
+
+.service-days-circle span {
+  position: relative;
+
+  z-index: 2;
+
+  color: #0b8c69;
+
+  font-size: 16px;
+
+  font-weight: 950;
+}
+
+.service-days-left > div:last-child {
+  min-width: 0;
+}
+
+.service-days-left strong {
+  display: block;
+
+  margin-bottom: 4px;
+
+  color: #059669;
+
+  font-size: 20px;
+
+  line-height: 1.1;
+
+  letter-spacing: -0.03em;
+
+  font-weight: 950;
+}
+
+.service-days-left > div:last-child span {
+  color: #8191a7;
+
+  font-size: 11px;
+}
+
+/* =========================================================
+   RENEWAL ALERT INSIDE CARD
+========================================================= */
+
+.service-status-overview
+.service-renewal-alert {
+  margin-bottom: 0;
+
+  border-radius: 16px;
+}
+
+.service-status-overview
+.service-renewal-alert--warning {
+  border: 1px solid #fed7aa;
+
+  background:
+    linear-gradient(
+      135deg,
+      #fff8eb,
+      #fff4dd
+    );
+}
+
+.service-status-overview
+.service-renewal-alert--critical,
+.service-status-overview
+.service-renewal-alert--expired {
+  border: 1px solid #fecaca;
+
+  background:
+    linear-gradient(
+      135deg,
+      #fff5f5,
+      #ffecec
+    );
+}
+
+/* =========================================================
+   SELECTED SERVICES
+========================================================= */
+
+.service-selected-section {
+  padding: 24px;
+
+  border: 1px solid #dfe7ef;
+
+  border-radius: 22px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 14px 35px
+    rgba(30, 64, 100, 0.055);
+}
+
+.service-selected-header {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  margin-bottom: 19px;
+}
+
+.service-selected-header h2 {
+  margin: 0;
+
+  color: #07152f;
+
+  font-size: 22px;
+
+  line-height: 1.15;
+
+  letter-spacing: -0.035em;
+
+  font-weight: 950;
+}
+
+.service-selected-header p {
+  margin: 5px 0 0;
+
+  color: #7b8ca5;
+
+  font-size: 12px;
+}
+
+/* =========================================================
+   SERVICE CARDS
+========================================================= */
+
+.service-selected-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      5,
+      minmax(
+        0,
+        1fr
+      )
+    );
+
+  gap: 14px;
+}
+
+.service-selected-card {
+  min-height: 205px;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 17px;
+
+  border: 1px solid #e1e8f0;
+
+  border-radius: 16px;
+
+  background:
+    linear-gradient(
+      180deg,
+      #ffffff,
+      #fbfdff
+    );
+
+  box-shadow:
+    0 7px 20px
+    rgba(30, 64, 100, 0.035);
+
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.service-selected-card:hover {
+  transform: translateY(-2px);
+
+  border-color: #d0deea;
+
+  box-shadow:
+    0 12px 26px
+    rgba(30, 64, 100, 0.07);
+}
+
+.service-selected-icon {
+  width: 42px;
+  height: 42px;
+
+  display: grid;
+  place-items: center;
+
+  margin-bottom: 14px;
+
+  border-radius: 12px;
+
+  font-size: 18px;
+
+  font-weight: 950;
+}
+
+/* individual icon shades */
+
+.service-selected-icon-1 {
+  background: #ddf8ee;
+  color: #0ba77a;
+}
+
+.service-selected-icon-2 {
+  background: #def4ff;
+  color: #0d91cf;
+}
+
+.service-selected-icon-3 {
+  background: #eee6ff;
+  color: #7958df;
+}
+
+.service-selected-icon-4 {
+  background: #ffe9e7;
+  color: #e4584f;
+}
+
+.service-selected-icon-5 {
+  background: #fff3cf;
+  color: #d99b16;
+}
+
+.service-selected-icon-6 {
+  background: #e6f5ff;
+  color: #2189cc;
+}
+
+.service-selected-icon-7 {
+  background: #e9faef;
+  color: #168b5d;
+}
+
+.service-selected-card h3 {
+  margin: 0 0 7px;
+
+  color: #0c1830;
+
+  font-size: 14px;
+
+  line-height: 1.25;
+
+  font-weight: 900;
+
+  letter-spacing: -0.02em;
+}
+
+.service-selected-card p {
+  margin: 0 0 16px;
+
+  color: #6d819e;
+
+  font-size: 11.5px;
+
+  line-height: 1.5;
+}
+
+.service-included-badge {
+  width: fit-content;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  margin-top: auto;
+
+  padding: 6px 10px;
+
+  border-radius: 999px;
+
+  background: #e8f9f1;
+
+  color: #078761;
+
+  font-size: 10px;
+
+  font-weight: 900;
+}
+
+.service-included-badge span {
+  width: 17px;
+  height: 17px;
+
+  display: inline-grid;
+  place-items: center;
+
+  border-radius: 50%;
+
+  background: #0baa79;
+
+  color: #ffffff;
+
+  font-size: 9px;
+}
+
+/* =========================================================
+   EMPTY
+========================================================= */
+
+.service-empty {
+  grid-column: 1 / -1;
+
+  padding: 25px;
+
+  border: 1px dashed #d8e1ea;
+
+  border-radius: 14px;
+
+  color: #8493a7;
+
+  text-align: center;
+
+  font-size: 12px;
+}
+
+/* =========================================================
+   LAPTOP
+========================================================= */
+
+@media (max-width: 1350px) {
+  .service-status-top {
+    grid-template-columns:
+      minmax(280px, 1.4fr)
+      minmax(140px, 0.8fr)
+      minmax(140px, 0.8fr)
+      minmax(180px, 0.9fr);
+  }
+
+  .service-selected-grid {
+    grid-template-columns:
+      repeat(
+        3,
+        minmax(
+          0,
+          1fr
+        )
+      );
+  }
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1000px) {
+  .service-status-top {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(
+          0,
+          1fr
+        )
+      );
+
+    gap: 14px;
+  }
+
+  .service-status-active {
+    grid-column: 1 / -1;
+
+    padding-right: 0;
+  }
+
+  .service-status-date,
+  .service-days-left {
+    min-height: 100px;
+
+    padding: 14px;
+
+    border:
+      1px solid
+      #e1e9f0;
+
+    border-radius: 14px;
+
+    background:
+      rgba(
+        255,
+        255,
+        255,
+        0.7
+      );
+  }
+
+  .service-selected-grid {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(
+          0,
+          1fr
+        )
+      );
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 650px) {
+  .service-status-overview,
+  .service-selected-section {
+    padding: 16px;
+
+    border-radius: 17px;
+  }
+
+  .service-status-top {
+    grid-template-columns: 1fr;
+  }
+
+  .service-status-active {
+    grid-column: auto;
+
+    align-items: flex-start;
+  }
+
+  .service-status-active-icon {
+    width: 54px;
+    height: 54px;
+
+    border-radius: 14px;
+
+    font-size: 25px;
+  }
+
+  .service-status-active h2 {
+    font-size: 25px;
+  }
+
+  .service-status-active p {
+    font-size: 11px;
+  }
+
+  .service-status-date,
+  .service-days-left {
+    width: 100%;
+  }
+
+  .service-selected-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .service-selected-card {
+    min-height: 175px;
+  }
+
+  .service-selected-header h2 {
+    font-size: 19px;
+  }
+}
+
+/* =========================================================
+   PREMIUM SUPPORT PAGE
+========================================================= */
+
+.client-support-page {
+  padding-bottom: 30px;
+}
+
+/* =========================================================
+   SUPPORT HERO
+========================================================= */
+
+.support-hero {
+  position: relative;
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 28px;
+
+  margin-bottom: 22px;
+
+  padding: 26px 28px;
+
+  border: 1px solid #d8e7f2;
+  border-radius: 22px;
+
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(45, 212, 191, 0.12),
+      transparent 32%
+    ),
+    linear-gradient(
+      135deg,
+      #ffffff 0%,
+      #f7fcff 56%,
+      #effdf9 100%
+    );
+
+  box-shadow:
+    0 14px 36px
+    rgba(30, 64, 100, 0.06);
+}
+
+.support-hero::after {
+  content: "";
+
+  position: absolute;
+
+  width: 260px;
+  height: 260px;
+
+  right: -95px;
+  top: -130px;
+
+  border-radius: 50%;
+
+  border: 35px solid
+    rgba(14, 165, 233, 0.035);
+
+  pointer-events: none;
+}
+
+.support-hero-main {
+  position: relative;
+  z-index: 2;
+
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+
+  gap: 18px;
+}
+
+.support-hero-icon {
+  width: 74px;
+  height: 74px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 20px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #ddf4ff,
+      #ddfbf1
+    );
+
+  color: #078da8;
+}
+
+.support-hero-icon .support-svg-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.support-hero-eyebrow {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #0b8ca9;
+
+  font-size: 10px;
+
+  font-weight: 950;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.08em;
+}
+
+.support-hero h2 {
+  margin: 0;
+
+  color: #07152f;
+
+  font-size: 26px;
+
+  line-height: 1.15;
+
+  letter-spacing: -0.035em;
+
+  font-weight: 950;
+}
+
+.support-hero p {
+  max-width: 720px;
+
+  margin: 7px 0 0;
+
+  color: #667d9d;
+
+  font-size: 12.5px;
+
+  line-height: 1.6;
+}
+
+.support-hero-button {
+  position: relative;
+  z-index: 2;
+
+  min-height: 48px;
+
+  flex-shrink: 0;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  padding: 0 18px;
+
+  border-radius: 12px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #12b981,
+      #0ba878
+    );
+
+  color: #ffffff;
+
+  text-decoration: none;
+
+  font-size: 12px;
+
+  font-weight: 900;
+
+  box-shadow:
+    0 10px 24px
+    rgba(16, 185, 129, 0.18);
+}
+
+.support-hero-button .support-svg-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* =========================================================
+   CONTACT SECTION
+========================================================= */
+
+.support-contact-section {
+  margin-bottom: 22px;
+
+  padding: 24px;
+
+  border: 1px solid #dfe7ef;
+
+  border-radius: 22px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 14px 35px
+    rgba(30, 64, 100, 0.05);
+}
+
+.support-section-heading {
+  display: flex;
+  justify-content: space-between;
+
+  margin-bottom: 18px;
+}
+
+.support-section-heading h2 {
+  margin: 0;
+
+  color: #07152f;
+
+  font-size: 21px;
+
+  line-height: 1.2;
+
+  letter-spacing: -0.03em;
+
+  font-weight: 950;
+}
+
+.support-section-heading p {
+  margin: 5px 0 0;
+
+  color: #7b8ca5;
+
+  font-size: 12px;
+}
+
+/* =========================================================
+   CONTACT CARDS
+========================================================= */
+
+.support-premium-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      4,
+      minmax(
+        0,
+        1fr
+      )
+    );
+
+  gap: 14px;
+}
+
+.support-premium-card {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  min-height: 215px;
+
+  padding: 18px;
+
+  border: 1px solid #e2e9f0;
+
+  border-radius: 17px;
+
+  background:
+    linear-gradient(
+      180deg,
+      #ffffff,
+      #fbfdff
+    );
+
+  color: #07152f;
+
+  text-decoration: none;
+
+  box-shadow:
+    0 7px 20px
+    rgba(30, 64, 100, 0.035);
+
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.support-premium-card:hover {
+  transform: translateY(-3px);
+
+  border-color: #cbdbe7;
+
+  box-shadow:
+    0 14px 28px
+    rgba(30, 64, 100, 0.08);
+}
+
+.support-premium-icon {
+  width: 46px;
+  height: 46px;
+
+  display: grid;
+  place-items: center;
+
+  margin-bottom: 16px;
+
+  border-radius: 13px;
+}
+
+.support-premium-icon .support-svg-icon {
+  width: 23px;
+  height: 23px;
+}
+
+.support-premium-icon--phone {
+  background: #e5f4ff;
+  color: #1488ce;
+}
+
+.support-premium-icon--whatsapp {
+  background: #e3f9ef;
+  color: #0aa574;
+}
+
+.support-premium-icon--email {
+  background: #eeeaff;
+  color: #6856dc;
+}
+
+.support-premium-icon--website {
+  background: #fff0df;
+  color: #ec8728;
+}
+
+.support-premium-card-content {
+  display: flex;
+  flex-direction: column;
+
+  min-height: 145px;
+}
+
+.support-premium-label {
+  display: block;
+
+  margin-bottom: 4px;
+
+  color: #8593a8;
+
+  font-size: 8.5px;
+
+  font-weight: 950;
+
+  letter-spacing: 0.07em;
+
+  text-transform: uppercase;
+}
+
+.support-premium-card h3 {
+  margin: 0;
+
+  color: #0a1830;
+
+  font-size: 15px;
+
+  line-height: 1.25;
+
+  font-weight: 900;
+}
+
+.support-premium-card p {
+  margin: 8px 0 16px;
+
+  color: #6f829e;
+
+  font-size: 11.5px;
+
+  line-height: 1.55;
+}
+
+.support-premium-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 8px;
+
+  margin-top: auto;
+
+  color: #176f9f;
+
+  font-size: 11px;
+
+  font-weight: 900;
+}
+
+.support-premium-card--whatsapp
+.support-premium-action {
+  color: #078b62;
+}
+
+.support-premium-card--email
+.support-premium-action {
+  color: #6752cf;
+}
+
+.support-premium-card--website
+.support-premium-action {
+  color: #d8781f;
+}
+
+.support-premium-action .support-svg-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* =========================================================
+   SUPPORT INFO
+========================================================= */
+
+.support-info-section {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    minmax(300px, 1.25fr);
+
+  gap: 14px;
+}
+
+.support-info-card,
+.support-info-highlight {
+  min-height: 115px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  padding: 18px;
+
+  border: 1px solid #dfe7ef;
+
+  border-radius: 17px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 8px 24px
+    rgba(30, 64, 100, 0.04);
+}
+
+.support-info-icon {
+  width: 42px;
+  height: 42px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 12px;
+
+  background: #e6f5ff;
+
+  color: #178bc7;
+}
+
+.support-info-icon--clock {
+  background: #ecf9f3;
+  color: #0c9b6d;
+}
+
+.support-info-icon .support-svg-icon {
+  width: 21px;
+  height: 21px;
+}
+
+.support-info-card span {
+  display: block;
+
+  margin-bottom: 4px;
+
+  color: #8291a6;
+
+  font-size: 9px;
+
+  font-weight: 900;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.07em;
+}
+
+.support-info-card h3 {
+  margin: 0;
+
+  color: #10213a;
+
+  font-size: 14px;
+
+  font-weight: 900;
+}
+
+.support-info-card p {
+  margin: 4px 0 0;
+
+  color: #7c8da5;
+
+  font-size: 10.5px;
+
+  line-height: 1.45;
+}
+
+/* =========================================================
+   URGENT HELP CARD
+========================================================= */
+
+.support-info-highlight {
+  justify-content: space-between;
+
+  background:
+    linear-gradient(
+      135deg,
+      #f0f7ff,
+      #edf8ff
+    );
+}
+
+.support-info-highlight > div {
+  min-width: 0;
+}
+
+.support-info-highlight span {
+  display: block;
+
+  margin-bottom: 4px;
+
+  color: #2c6ca8;
+
+  font-size: 9px;
+
+  font-weight: 900;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.065em;
+}
+
+.support-info-highlight h3 {
+  margin: 0;
+
+  color: #17375c;
+
+  font-size: 13px;
+
+  line-height: 1.4;
+
+  font-weight: 850;
+}
+
+.support-info-highlight a {
+  flex-shrink: 0;
+
+  min-height: 38px;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+
+  padding: 0 12px;
+
+  border: 1px solid #b8d9f4;
+
+  border-radius: 10px;
+
+  background: #ffffff;
+
+  color: #1870bc;
+
+  text-decoration: none;
+
+  font-size: 10.5px;
+
+  font-weight: 900;
+}
+
+.support-info-highlight a .support-svg-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1100px) {
+  .support-premium-grid {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(
+          0,
+          1fr
+        )
+      );
+  }
+
+  .support-info-section {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(
+          0,
+          1fr
+        )
+      );
+  }
+
+  .support-info-highlight {
+    grid-column: 1 / -1;
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 650px) {
+  .support-hero {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    padding: 17px;
+
+    border-radius: 17px;
+  }
+
+  .support-hero-main {
+    align-items: flex-start;
+
+    gap: 12px;
+  }
+
+  .support-hero-icon {
+    width: 52px;
+    height: 52px;
+
+    border-radius: 14px;
+  }
+
+  .support-hero-icon .support-svg-icon {
+    width: 25px;
+    height: 25px;
+  }
+
+  .support-hero h2 {
+    font-size: 21px;
+  }
+
+  .support-hero-button {
+    width: 100%;
+  }
+
+  .support-contact-section {
+    padding: 16px;
+
+    border-radius: 17px;
+  }
+
+  .support-premium-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .support-premium-card {
+    min-height: 180px;
+  }
+
+  .support-info-section {
+    grid-template-columns: 1fr;
+  }
+
+  .support-info-highlight {
+    grid-column: auto;
+
+    align-items: flex-start;
+
+    flex-direction: column;
+  }
+
+  .support-info-highlight a {
+    width: 100%;
+
+    justify-content: center;
+  }
+}
+
+/* =========================================================
+   MY ACCOUNT PAGE
+========================================================= */
+
+.client-account-page {
+  padding-bottom: 30px;
+}
+
+/* =========================================================
+   ACCOUNT HERO
+========================================================= */
+
+.account-profile-hero {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 24px;
+
+  overflow: hidden;
+
+  margin-bottom: 22px;
+
+  padding: 24px 28px;
+
+  border: 1px solid #d9e7f2;
+
+  border-radius: 22px;
+
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(45, 212, 191, 0.12),
+      transparent 32%
+    ),
+    linear-gradient(
+      135deg,
+      #ffffff 0%,
+      #f7fcff 56%,
+      #effdf9 100%
+    );
+
+  box-shadow:
+    0 14px 36px
+    rgba(30, 64, 100, 0.06);
+}
+
+.account-profile-hero::after {
+  content: "";
+
+  position: absolute;
+
+  width: 260px;
+  height: 260px;
+
+  right: -100px;
+  top: -130px;
+
+  border-radius: 50%;
+
+  border: 34px solid
+    rgba(14, 165, 233, 0.035);
+
+  pointer-events: none;
+}
+
+.account-profile-main {
+  position: relative;
+  z-index: 2;
+
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+
+  gap: 18px;
+}
+
+.account-profile-avatar {
+  width: 76px;
+  height: 76px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 20px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #dff5ff,
+      #dafaf0
+    );
+
+  color: #07152f;
+
+  font-size: 29px;
+
+  font-weight: 950;
+}
+
+.account-profile-info {
+  min-width: 0;
+}
+
+.account-profile-label {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #1684a7;
+
+  font-size: 10px;
+
+  font-weight: 950;
+
+  letter-spacing: 0.075em;
+
+  text-transform: uppercase;
+}
+
+.account-profile-info h2 {
+  margin: 0;
+
+  color: #07152f;
+
+  font-size: 25px;
+
+  line-height: 1.15;
+
+  letter-spacing: -0.035em;
+
+  font-weight: 950;
+}
+
+.account-profile-info p {
+  margin: 7px 0 0;
+
+  color: #7387a2;
+
+  font-size: 11.5px;
+}
+
+.account-profile-info p strong {
+  color: #425c7c;
+
+  font-weight: 850;
+}
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+.account-profile-status {
+  position: relative;
+  z-index: 2;
+
+  min-width: 170px;
+
+  padding: 14px 16px;
+
+  border: 1px solid #dce9ef;
+
+  border-radius: 13px;
+
+  background:
+    rgba(
+      255,
+      255,
+      255,
+      0.84
+    );
+}
+
+.account-profile-status > span {
+  display: block;
+
+  margin-bottom: 6px;
+
+  color: #7d8da3;
+
+  font-size: 9px;
+
+  font-weight: 900;
+
+  letter-spacing: 0.07em;
+
+  text-transform: uppercase;
+}
+
+.account-profile-status strong {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+
+  color: #334a67;
+
+  font-size: 13px;
+
+  font-weight: 900;
+
+  text-transform: capitalize;
+}
+
+.account-profile-status strong i {
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+
+  background: #94a3b8;
+}
+
+.account-profile-status strong.active {
+  color: #078861;
+}
+
+.account-profile-status strong.active i {
+  background: #10b981;
+
+  box-shadow:
+    0 0 0 4px
+    rgba(16, 185, 129, 0.12);
+}
+
+/* =========================================================
+   ACCOUNT SECTIONS
+========================================================= */
+
+.account-section {
+  margin-bottom: 20px;
+
+  padding: 22px;
+
+  border: 1px solid #dfe7ef;
+
+  border-radius: 20px;
+
+  background:
+    rgba(
+      255,
+      255,
+      255,
+      0.95
+    );
+
+  box-shadow:
+    0 10px 30px
+    rgba(30, 64, 100, 0.05);
+}
+
+.account-section-header {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  margin-bottom: 18px;
+}
+
+.account-section-icon {
+  width: 42px;
+  height: 42px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 12px;
+
+  background: #e6f5ff;
+
+  color: #1388c9;
+}
+
+.account-section-icon.business {
+  background: #e8faf3;
+
+  color: #0d9b70;
+}
+
+.account-section-icon .account-svg-icon {
+  width: 21px;
+  height: 21px;
+}
+
+.account-section-header h2 {
+  margin: 0;
+
+  color: #08172e;
+
+  font-size: 18px;
+
+  line-height: 1.2;
+
+  font-weight: 900;
+
+  letter-spacing: -0.025em;
+}
+
+.account-section-header p {
+  margin: 4px 0 0;
+
+  color: #8090a6;
+
+  font-size: 11px;
+
+  line-height: 1.45;
+}
+
+/* =========================================================
+   DETAIL GRID
+========================================================= */
+
+.account-details-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      2,
+      minmax(
+        0,
+        1fr
+      )
+    );
+
+  gap: 12px;
+}
+
+.account-detail-card {
+  min-width: 0;
+
+  min-height: 82px;
+
+  display: flex;
+  align-items: flex-start;
+
+  gap: 12px;
+
+  padding: 15px;
+
+  border: 1px solid #e2eaf2;
+
+  border-radius: 15px;
+
+  background: #f9fbfd;
+
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.account-detail-card:hover {
+  border-color: #cdddea;
+
+  background: #ffffff;
+}
+
+.account-detail-card--featured {
+  border-color: #d0e8f7;
+
+  background:
+    linear-gradient(
+      135deg,
+      #f5fbff,
+      #f5fffb
+    );
+}
+
+.account-detail-icon {
+  width: 35px;
+  height: 35px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 10px;
+
+  background: #e9f5fc;
+
+  color: #1688c1;
+}
+
+.account-detail-icon .account-svg-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.account-detail-content {
+  min-width: 0;
+}
+
+.account-detail-content span {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #74869e;
+
+  font-size: 9.5px;
+
+  font-weight: 900;
+
+  letter-spacing: 0.065em;
+
+  text-transform: uppercase;
+}
+
+.account-detail-content strong {
+  display: block;
+
+  color: #102039;
+
+  font-size: 12.5px;
+
+  line-height: 1.4;
+
+  font-weight: 850;
+
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   SECURITY CARD
+========================================================= */
+
+.account-security-card {
+  display: flex;
+  align-items: center;
+
+  gap: 15px;
+
+  padding: 19px 21px;
+
+  border: 1px solid #d8e5f2;
+
+  border-radius: 18px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #f2f8ff,
+      #f7fbff
+    );
+
+  box-shadow:
+    0 8px 25px
+    rgba(30, 64, 100, 0.045);
+}
+
+.account-security-icon {
+  width: 46px;
+  height: 46px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 13px;
+
+  background: #dfeeff;
+
+  color: #246fb2;
+}
+
+.account-security-icon .account-svg-icon {
+  width: 23px;
+  height: 23px;
+}
+
+.account-security-card > div:nth-child(2) {
+  min-width: 0;
+
+  flex: 1;
+}
+
+.account-security-card span {
+  display: block;
+
+  margin-bottom: 3px;
+
+  color: #5982ab;
+
+  font-size: 9px;
+
+  font-weight: 900;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.07em;
+}
+
+.account-security-card h3 {
+  margin: 0;
+
+  color: #173654;
+
+  font-size: 14px;
+
+  font-weight: 900;
+}
+
+.account-security-card p {
+  max-width: 720px;
+
+  margin: 5px 0 0;
+
+  color: #71859e;
+
+  font-size: 10.5px;
+
+  line-height: 1.5;
+}
+
+.account-security-card > a {
+  flex-shrink: 0;
+
+  min-height: 40px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 14px;
+
+  border: 1px solid #b9d5ee;
+
+  border-radius: 10px;
+
+  background: #ffffff;
+
+  color: #176fb6;
+
+  text-decoration: none;
+
+  font-size: 10.5px;
+
+  font-weight: 900;
+}
+
+/* =========================================================
+   MOBILE / TABLET
+========================================================= */
+
+@media (max-width: 850px) {
+  .account-profile-hero {
+    align-items: flex-start;
+
+    flex-direction: column;
+  }
+
+  .account-profile-status {
+    width: 100%;
+  }
+}
+
+@media (max-width: 650px) {
+  .account-profile-hero {
+    padding: 17px;
+
+    border-radius: 17px;
+  }
+
+  .account-profile-main {
+    align-items: flex-start;
+
+    gap: 12px;
+  }
+
+  .account-profile-avatar {
+    width: 54px;
+    height: 54px;
+
+    border-radius: 14px;
+
+    font-size: 22px;
+  }
+
+  .account-profile-info h2 {
+    font-size: 20px;
+  }
+
+  .account-section {
+    padding: 16px;
+
+    border-radius: 17px;
+  }
+
+  .account-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .account-security-card {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    padding: 16px;
+  }
+
+  .account-security-card > a {
+    width: 100%;
+  }
+}
