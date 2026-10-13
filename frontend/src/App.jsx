@@ -1,21 +1,38 @@
 import {
   Routes,
   Route,
-  NavLink,
   Navigate,
-  useNavigate,
 } from "react-router-dom";
 
 import Login from "./pages/Login";
 
+/* =========================================================
+   ADMIN LAYOUT
+========================================================= */
+
+import AdminLayout from "./layouts/AdminLayout";
+
+/* =========================================================
+   ADMIN PAGES
+========================================================= */
+
+import AdminDashboard from "./pages/AdminDashboard";
 import AdminClients from "./pages/AdminClients";
 import GoogleMapping from "./pages/GoogleMapping";
 import AdminSyncCenter from "./pages/AdminSyncCenter";
-import AdminSyncHistory from "./pages/AdminSyncHistory";
 import AdminAiPostingCenter from "./pages/AdminAiPostingCenter";
 import AdminReviews from "./pages/AdminReviews";
 
+/* =========================================================
+   CLIENT LAYOUT
+========================================================= */
+
 import ClientLayout from "./layouts/ClientLayout";
+
+/* =========================================================
+   CLIENT PAGES
+========================================================= */
+
 import ClientDashboard from "./pages/ClientDashboard";
 import ClientBusinessProfile from "./pages/ClientBusinessProfile";
 import ClientVisibilityReach from "./pages/ClientVisibilityReach";
@@ -23,110 +40,158 @@ import ClientCustomerActions from "./pages/ClientCustomerActions";
 import ClientSearchKeywords from "./pages/ClientSearchKeywords";
 import ClientDailyPerformance from "./pages/ClientDailyPerformance";
 import ClientServiceStatus from "./pages/ClientServiceStatus";
-import ClientPostingPlan from "./pages/ClientPostingPlan";
-import ClientMonthlyReports from "./pages/ClientMonthlyReports";
 import ClientSupport from "./pages/ClientSupport";
 import ClientMyAccount from "./pages/ClientMyAccount";
 
-
 import "./css/global.css";
 
+/* =========================================================
+   GET LOGGED USER
+========================================================= */
+
 const getUser = () => {
-  const user = localStorage.getItem("user");
-  return user ? JSON.parse(user) : null;
+  try {
+    const user = localStorage.getItem("user");
+
+    return user
+      ? JSON.parse(user)
+      : null;
+  } catch (error) {
+    console.error(
+      "Unable to parse logged user:",
+      error
+    );
+
+    return null;
+  }
 };
 
-const ProtectedRoute = ({ children, allowedRole }) => {
-  const token = localStorage.getItem("token");
-  const user = getUser();
+/* =========================================================
+   PROTECTED ROUTE
+========================================================= */
+
+const ProtectedRoute = ({
+  children,
+  allowedRole,
+}) => {
+  const token =
+    localStorage.getItem("token");
+
+  const user =
+    getUser();
 
   if (!token || !user) {
-    return <Navigate to="/login" />;
+    return (
+      <Navigate
+        to="/login"
+        replace
+      />
+    );
   }
 
-  if (allowedRole && user.role !== allowedRole) {
-    if (user.role === "admin") {
-      return <Navigate to="/admin/clients" />;
+  if (
+    allowedRole &&
+    user.role !== allowedRole
+  ) {
+    if (
+      user.role === "admin"
+    ) {
+      return (
+        <Navigate
+          to="/admin/dashboard"
+          replace
+        />
+      );
     }
 
-    return <Navigate to="/client/dashboard" />;
+    if (
+      user.role === "client"
+    ) {
+      return (
+        <Navigate
+          to="/client/dashboard"
+          replace
+        />
+      );
+    }
+
+    return (
+      <Navigate
+        to="/login"
+        replace
+      />
+    );
   }
 
   return children;
 };
 
-const AdminLayout = ({ children }) => {
-  const navigate = useNavigate();
-  const user = getUser();
-
-  const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/login");
-  };
-
-  return (
-    <div className="app-shell">
-      <aside className="app-sidebar">
-        <div className="brand-box">
-          <img
-            className="sidebar-logo"
-            src="/images/cts-logo.png"
-            alt="Conquest Techno Solutions"
-          />
-
-          <div>
-            <h2>GBP Portal</h2>
-            <p>Admin Console</p>
-          </div>
-        </div>
-
-        <nav className="sidebar-nav">
-          <NavLink to="/admin/clients">Clients & Services</NavLink>
-          <NavLink to="/admin/google-mapping">Google Mapping</NavLink>
-          <NavLink to="/admin/ai-posting-center">AI Posting Center</NavLink>
-          <NavLink to="/admin/reviews">Review Management</NavLink>
-          <NavLink to="/admin/sync-center">Sync Center</NavLink>
-          <NavLink to="/admin/sync-history">Sync History</NavLink>
-        </nav>
-
-        <div className="sidebar-profile">
-          <p className="profile-label">Logged in as</p>
-          <h4>{user?.name || "Admin"}</h4>
-          <p>{user?.phone}</p>
-
-          <button className="logout-btn" onClick={logout}>
-            Logout
-          </button>
-        </div>
-      </aside>
-
-      <main className="app-main">{children}</main>
-    </div>
-  );
-};
+/* =========================================================
+   APP
+========================================================= */
 
 function App() {
-  const user = getUser();
+  const user =
+    getUser();
 
   return (
     <Routes>
+      {/* =====================================================
+          ROOT
+      ====================================================== */}
+
       <Route
         path="/"
         element={
-          user?.role === "admin" ? (
-            <Navigate to="/admin/clients" />
-          ) : user?.role === "client" ? (
-            <Navigate to="/client/dashboard" />
+          user?.role ===
+          "admin" ? (
+            <Navigate
+              to="/admin/dashboard"
+              replace
+            />
+          ) : user?.role ===
+            "client" ? (
+            <Navigate
+              to="/client/dashboard"
+              replace
+            />
           ) : (
-            <Navigate to="/login" />
+            <Navigate
+              to="/login"
+              replace
+            />
           )
         }
       />
 
-      <Route path="/login" element={<Login />} />
+      {/* =====================================================
+          LOGIN
+      ====================================================== */}
 
-      {/* Admin Routes */}
+      <Route
+        path="/login"
+        element={<Login />}
+      />
+
+      {/* =====================================================
+          ADMIN DASHBOARD
+      ====================================================== */}
+
+      <Route
+        path="/admin/dashboard"
+        element={
+          <ProtectedRoute allowedRole="admin">
+            <AdminLayout>
+              <AdminDashboard />
+            </AdminLayout>
+          </ProtectedRoute>
+        }
+      />
+
+      {/* =====================================================
+          ADMIN CLIENTS & SERVICES
+      ====================================================== */}
+
       <Route
         path="/admin/clients"
         element={
@@ -137,6 +202,10 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+      {/* =====================================================
+          GOOGLE MAPPING
+      ====================================================== */}
 
       <Route
         path="/admin/google-mapping"
@@ -149,6 +218,10 @@ function App() {
         }
       />
 
+      {/* =====================================================
+          AI POSTING CENTER
+      ====================================================== */}
+
       <Route
         path="/admin/ai-posting-center"
         element={
@@ -160,16 +233,24 @@ function App() {
         }
       />
 
+      {/* =====================================================
+          REVIEW MANAGEMENT
+      ====================================================== */}
+
       <Route
-  path="/admin/reviews"
-  element={
-    <ProtectedRoute allowedRole="admin">
-      <AdminLayout>
-        <AdminReviews />
-      </AdminLayout>
-    </ProtectedRoute>
-  }
-/>
+        path="/admin/reviews"
+        element={
+          <ProtectedRoute allowedRole="admin">
+            <AdminLayout>
+              <AdminReviews />
+            </AdminLayout>
+          </ProtectedRoute>
+        }
+      />
+
+      {/* =====================================================
+          SYNC CENTER
+      ====================================================== */}
 
       <Route
         path="/admin/sync-center"
@@ -182,18 +263,10 @@ function App() {
         }
       />
 
-      <Route
-        path="/admin/sync-history"
-        element={
-          <ProtectedRoute allowedRole="admin">
-            <AdminLayout>
-              <AdminSyncHistory />
-            </AdminLayout>
-          </ProtectedRoute>
-        }
-      />
+      {/* =====================================================
+          CLIENT DASHBOARD
+      ====================================================== */}
 
-      {/* Client Routes */}
       <Route
         path="/client/dashboard"
         element={
@@ -204,6 +277,10 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+      {/* =====================================================
+          CLIENT BUSINESS PROFILE
+      ====================================================== */}
 
       <Route
         path="/client/business-profile"
@@ -216,6 +293,10 @@ function App() {
         }
       />
 
+      {/* =====================================================
+          CLIENT VISIBILITY & REACH
+      ====================================================== */}
+
       <Route
         path="/client/visibility-reach"
         element={
@@ -226,6 +307,10 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+      {/* =====================================================
+          CLIENT CUSTOMER ACTIONS
+      ====================================================== */}
 
       <Route
         path="/client/customer-actions"
@@ -238,6 +323,10 @@ function App() {
         }
       />
 
+      {/* =====================================================
+          CLIENT SEARCH KEYWORDS
+      ====================================================== */}
+
       <Route
         path="/client/search-keywords"
         element={
@@ -248,6 +337,10 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+      {/* =====================================================
+          CLIENT DAILY PERFORMANCE
+      ====================================================== */}
 
       <Route
         path="/client/daily-performance"
@@ -260,6 +353,10 @@ function App() {
         }
       />
 
+      {/* =====================================================
+          CLIENT SERVICE STATUS
+      ====================================================== */}
+
       <Route
         path="/client/service-status"
         element={
@@ -271,27 +368,9 @@ function App() {
         }
       />
 
-      <Route
-        path="/client/posting-plan"
-        element={
-          <ProtectedRoute allowedRole="client">
-            <ClientLayout>
-              <ClientPostingPlan />
-            </ClientLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/client/monthly-reports"
-        element={
-          <ProtectedRoute allowedRole="client">
-            <ClientLayout>
-              <ClientMonthlyReports />
-            </ClientLayout>
-          </ProtectedRoute>
-        }
-      />
+      {/* =====================================================
+          CLIENT SUPPORT
+      ====================================================== */}
 
       <Route
         path="/client/support"
@@ -304,6 +383,10 @@ function App() {
         }
       />
 
+      {/* =====================================================
+          CLIENT MY ACCOUNT
+      ====================================================== */}
+
       <Route
         path="/client/my-account"
         element={
@@ -315,7 +398,10 @@ function App() {
         }
       />
 
-      {/* Admin Preview of Client Dashboard */}
+      {/* =====================================================
+          ADMIN PREVIEW OF CLIENT DASHBOARD
+      ====================================================== */}
+
       <Route
         path="/client-dashboard/:clientId"
         element={
@@ -324,6 +410,34 @@ function App() {
               <ClientDashboard />
             </AdminLayout>
           </ProtectedRoute>
+        }
+      />
+
+      {/* =====================================================
+          FALLBACK
+      ====================================================== */}
+
+      <Route
+        path="*"
+        element={
+          user?.role ===
+          "admin" ? (
+            <Navigate
+              to="/admin/dashboard"
+              replace
+            />
+          ) : user?.role ===
+            "client" ? (
+            <Navigate
+              to="/client/dashboard"
+              replace
+            />
+          ) : (
+            <Navigate
+              to="/login"
+              replace
+            />
+          )
         }
       />
     </Routes>
