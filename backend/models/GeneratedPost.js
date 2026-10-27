@@ -65,10 +65,17 @@ const generatedPostSchema = new mongoose.Schema(
     },
 
     poster: {
-      fileName: { type: String, default: "" },
-      localPath: { type: String, default: "" },
-      publicUrl: { type: String, default: "" },
-    },
+  fileName: { type: String, default: "" },
+  localPath: { type: String, default: "" },
+  publicUrl: { type: String, default: "" },
+
+  // Stores the AI decision made after inspecting
+  // the actual generated background image.
+  layoutPlan: {
+    type: mongoose.Schema.Types.Mixed,
+    default: null,
+  },
+},
 
     googlePost: {
         postName: { type: String, default: "" },
@@ -79,15 +86,79 @@ const generatedPostSchema = new mongoose.Schema(
         lastCheckedAt: { type: Date, default: null },
     },
 
-    rawAiOutput: { type: String, default: "" },
-    error: { type: String, default: "" },
+    // =====================================================
+// AUTOMATION TRACKING
+// =====================================================
 
-    generatedBy: { type: String, default: "admin" },
+automation: {
+  // Example: 2026-W44
+  // Used to prevent more than one automatic poster
+  // for the same client in the same week.
+  weekKey: {
+    type: String,
+    default: "",
+  },
+
+  // Example: 2026-10
+  // Used for monthly post-limit checks.
+  monthKey: {
+    type: String,
+    default: "",
+  },
+
+  // Example: 27/10/2026
+  scheduledDateKey: {
+    type: String,
+    default: "",
+  },
+
+  scheduledDay: {
+    type: String,
+    default: "",
+  },
+
+  startedAt: {
+    type: Date,
+    default: null,
+  },
+
+  completedAt: {
+    type: Date,
+    default: null,
+  },
+},
+
+rawAiOutput: {
+  type: String,
+  default: "",
+},
+
+error: {
+  type: String,
+  default: "",
+},
+
+generatedBy: {
+  type: String,
+  default: "admin",
+},
   },
   { timestamps: true }
 );
 
 generatedPostSchema.index({ clientId: 1, createdAt: -1 });
 generatedPostSchema.index({ status: 1, createdAt: -1 });
+
+generatedPostSchema.index({
+  clientId: 1,
+  postType: 1,
+  "automation.weekKey": 1,
+});
+
+generatedPostSchema.index({
+  clientId: 1,
+  postType: 1,
+  "automation.monthKey": 1,
+});
 
 module.exports = mongoose.model("GeneratedPost", generatedPostSchema);

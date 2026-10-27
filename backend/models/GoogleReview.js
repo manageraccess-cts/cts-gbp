@@ -165,14 +165,25 @@ const googleReviewSchema = new mongoose.Schema(
       },
 
       postedAt: {
-        type: Date,
-        default: null,
-      },
+  type: Date,
+  default: null,
+},
 
-      lastError: {
-        type: String,
-        default: "",
-      },
+replySource: {
+  type: String,
+  enum: [
+    "",
+    "automatic",
+    "manual_bulk",
+    "individual",
+  ],
+  default: "",
+},
+
+lastError: {
+  type: String,
+  default: "",
+},
     },
 
     negativeReviewCase: {
@@ -259,6 +270,15 @@ googleReviewSchema.index({
 googleReviewSchema.index({
   clientId: 1,
   "aiReply.status": 1,
+});
+
+googleReviewSchema.index({
+  "aiReply.postedAt": -1,
+});
+
+googleReviewSchema.index({
+  "aiReply.replySource": 1,
+  "aiReply.postedAt": -1,
 });
 
 module.exports = mongoose.model(

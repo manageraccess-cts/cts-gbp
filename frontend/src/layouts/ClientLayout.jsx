@@ -330,22 +330,16 @@ const ClientLayout = ({ children }) => {
           <ClientIcon type="menu" />
         </button>
 
-        <div className="client-mobile-brand">
-          <img
-            src="/images/cts-logo.png"
-            alt="CTS"
-          />
+       <div className="client-mobile-brand">
+  <img
+    src="/images/locexa-logo.png"
+    alt="Locexa"
+  />
 
-          <div>
-            <strong>
-              CTS Portal
-            </strong>
-
-            <span>
-              Business Report
-            </span>
-          </div>
-        </div>
+  <span>
+    Your Business Performance Portal
+  </span>
+</div>
 
         <div className="client-mobile-user">
           {getInitials()}
@@ -403,23 +397,17 @@ const ClientLayout = ({ children }) => {
 
         {/* BRAND */}
 
-        <div className="client-sidebar-brand">
-          <img
-            className="client-sidebar-logo"
-            src="/images/cts-logo.png"
-            alt="Conquest Techno Solutions"
-          />
+       <div className="client-sidebar-brand">
+  <img
+    className="client-sidebar-logo"
+    src="/images/locexa-logo.png"
+    alt="Locexa"
+  />
 
-          <div className="client-sidebar-brand-text">
-            <h2>
-              CTS Portal
-            </h2>
-
-            <p>
-              Business Report
-            </p>
-          </div>
-        </div>
+  <p className="client-sidebar-tagline">
+    Your Business Performance Portal
+  </p>
+</div>
 
         {/* NAVIGATION */}
 

@@ -26,6 +26,7 @@ const {googleApiAgent, getConnectedOAuthClient,} = require("./config/googleClien
 const openai = require("./config/openaiClient");
 const startJobs = require("./jobs/startJobs");
 const startReviewAutomationJob = require("./jobs/reviewAutomationJob");
+const startPosterAutomationJob = require("./jobs/posterAutomationJob");
 
 const {
   normalizeLocationId,
@@ -54,6 +55,12 @@ const {
   buildAiPosterBackgroundPrompt,
   getPosterOverlaySvg,
 } = require("./services/posterService");
+
+const {
+  generateAiContentForClient,
+  generatePosterForPost,
+  publishGeneratedPostToGoogle,
+} = require("./services/aiPosterService");
 
 const app = express();
 
@@ -104,71 +111,108 @@ app.get("/api/ai/test", protect, adminOnly, async (req, res) => {
   }
 });
 
-const VALID_POSTER_TEMPLATES = [
-  "templateA",
-  "templateB",
-  "templateC",
-  "templateD",
-  "templateE",
-  "templateF",
-  "templateG",
-  "templateH",
-];
+// =====================================================
+// AI DYNAMIC POSTER PLACEMENT ANALYSIS
+// AI DECIDES WHERE.
+// BACKEND DECIDES HOW.
+// =====================================================
 
-const analyzePosterImageAndChooseLayout = async ({
+const analyzePosterImageAndPlanLayout = async ({
   imageBase64,
   generatedPost,
-  previousPosts = [],
 }) => {
   const content =
     generatedPost.content || {};
 
-  const previousLayouts =
-    previousPosts
-      .map(
-        (post) =>
-          post?.content?.layoutTemplate
-      )
-      .filter(Boolean);
-
-  const previousLayoutText =
-    previousLayouts.length
-      ? previousLayouts.join(", ")
-      : "None";
-
   const prompt = `
 You are a senior advertising poster layout director.
 
-You are being shown the ACTUAL FINAL BACKGROUND IMAGE that will be used for a square 1080x1080 business poster.
+You are looking at the ACTUAL FINAL BACKGROUND IMAGE
+that will be used for a square 1080x1080 business poster.
 
-Your job is NOT to redesign the image.
+Your responsibility is ONLY to decide WHERE the poster
+content should be positioned on THIS PARTICULAR IMAGE.
 
-Your only job is to study the image and select the safest text-overlay template.
+You are NOT responsible for visual styling.
+
+The backend design engine will handle:
+- typography
+- font sizes
+- text colors
+- gradients
+- shadows
+- accent colors
+- feature styling
+- visual hierarchy
+
+There are NO predefined text templates.
+
+Do NOT choose templateA, templateB, templateC,
+or any other fixed template.
 
 =====================================================
-BUSINESS / POST CONTEXT
+CANVAS
 =====================================================
 
-Business:
-${generatedPost.businessName}
+Canvas:
+1080 x 1080 pixels.
 
-Category:
+Coordinate system:
+
+x = 0
+far left
+
+x = 1080
+far right
+
+y = 0
+top
+
+y = 1080
+bottom
+
+Keep important text approximately 50px or more
+away from the canvas edges.
+
+=====================================================
+BUSINESS / POST CONTENT
+=====================================================
+
+Business Category:
 ${generatedPost.businessCategory || "-"}
 
-Weekly Theme:
-${content.weeklyTheme || "-"}
+Business Name:
+${
+  content.posterBusinessName ||
+  generatedPost.businessName ||
+  "-"
+}
 
 Headline:
 ${content.headline || "-"}
 
-Poster Text:
+Subheading:
+${content.posterSubheading || "-"}
+
+Supporting Poster Text:
 ${content.posterText || "-"}
 
-Features:
+Feature Points:
 ${
-  Array.isArray(content.featurePoints)
-    ? content.featurePoints.join(", ")
+  Array.isArray(
+    content.featurePoints
+  )
+    ? content.featurePoints.join(
+        " | "
+      )
     : "-"
+}
+
+Location:
+${
+  content.posterLocation ||
+  generatedPost.businessLocation ||
+  "-"
 }
 
 Creative Family:
@@ -177,125 +221,319 @@ ${content.designFamily || "-"}
 Visual Scene:
 ${content.visualScene || "-"}
 
-Recent final templates used:
-${previousLayoutText}
-
 =====================================================
-MOST IMPORTANT RULE
+YOUR ONLY JOB
 =====================================================
 
-LOOK AT THE ACTUAL IMAGE.
+Study the ACTUAL image carefully.
 
-Choose the template according to the REAL positions of:
-- faces
+Identify the positions of:
+
+- every visible face
 - heads
+- bodies
+- hands
 - people
 - products
-- food
 - vehicles
+- food
+- rooms
+- furniture
+- tools
 - equipment
-- important furniture
+- service activity
+- important objects
+- main focal subject
+- strong highlights
+- visually busy areas
+- low-detail areas
+- negative space
+
+Protect the photograph first.
+
+Never place important text over:
+
+- a person's face
+- an important product
+- a vehicle focal point
+- important food
+- important business equipment
+- meaningful hands
 - important service activity
-- focal subjects
-- empty / low-detail regions
-
-TEXT MUST NOT COVER A PERSON'S FACE OR OTHER IMPORTANT SUBJECT.
-
-Image safety has higher priority than layout variety.
-
-Do NOT choose a template just because it matches the creative mode.
+- the main business subject
 
 =====================================================
-AVAILABLE TEMPLATES
+AI DECIDES WHERE — NOT HOW
 =====================================================
 
-templateA:
-- Heavy text content on the LEFT.
-- Best when the LEFT side is relatively clean.
-- Main visual subject should preferably be on the RIGHT.
-- Do not choose if important faces or focal objects occupy the left side.
+You decide ONLY:
 
-templateB:
-- Headline and promotional content are heavily CENTERED.
-- Feature boxes also occupy the middle/lower portion.
-- Choose ONLY when the central region is genuinely clear.
-- Avoid this template when faces or important people occupy the center.
-- This is a risky template for people-centered photographs.
+1. Main text region:
+   - x
+   - y
+   - width
+   - height
 
-templateC:
-- Dedicated text panel on the RIGHT.
-- Best when the RIGHT side is clear.
-- Main visual subject can remain on the LEFT.
-- Strong choice when people or focal objects occupy the left half.
-
-templateD:
-- Dense text and feature content primarily on the LEFT.
-- Best only when the LEFT side is genuinely clear.
-- Main activity should preferably be on the RIGHT.
-
-templateE:
-- Editorial full-frame layout.
-- Headline mainly upper-left.
-- Supporting text and feature cards occupy significant lower areas.
-- Choose only when those regions do not cover faces or critical subjects.
-
-templateF:
-- Headline toward upper-left.
-- Multiple feature cards occupy much of the LOWER half.
-- Choose when the lower half has enough safe background space.
-- Avoid when important people or products fill the lower half.
-
-templateG:
-- Minimal cinematic layout.
-- Most headline content occupies the LOWER portion.
-- Top and middle remain visually open.
-- Best when the important subject is primarily in the upper or middle area and the lower region is comparatively safe.
-
-templateH:
-- Strong dedicated LEFT-side content panel.
-- Best when the LEFT half is clean and the main subject is on the RIGHT.
-- Good for lifestyle or contextual scenes with right-side focal subjects.
-
-=====================================================
-SELECTION RULES
-=====================================================
-
-1. First identify every visible face and important focal subject.
-
-2. Estimate where they are:
+2. Text alignment:
    - left
    - center
    - right
-   - upper
-   - middle
-   - lower
 
-3. Identify the largest safe low-detail area.
+3. Which optional content can fit:
+   - showCategory
+   - showSubheading
+   - showPosterText
+   - showFeatures
 
-4. Choose the template whose text region overlaps the LEAST with important subjects.
+4. Maximum feature points:
+   - 0 to 4
 
-5. Never place headline text across a visible face.
+5. Content density:
+   - minimal
+   - compact
+   - standard
 
-6. Never place feature boxes across a visible face.
+6. Location position:
+   - x
+   - y
+   - width
+   - align
 
-7. Never choose templateB simply for visual variety if people occupy the center.
+DO NOT decide:
 
-8. If several templates are equally safe, prefer one that has been used less recently.
+- font family
+- font size
+- font weight
+- text color
+- dark/light typography
+- gradient
+- gradient strength
+- panel style
+- graphic styling
+- button style
+- accent color
 
-9. Layout variety is desirable, but readability and subject protection come first.
+The backend handles all styling.
 
-10. If the image is visually busy everywhere, prefer the template that causes the least damage rather than forcing a different design.
+=====================================================
+TEXT REGION
+=====================================================
 
-Return JSON only:
+Choose ONE useful region for the main poster content.
+
+The region may naturally be:
+
+- left
+- right
+- upper-left
+- upper-right
+- lower-left
+- lower-right
+- centered
+
+but do NOT force any predefined position.
+
+The layout must follow the photograph.
+
+IMPORTANT:
+
+Prefer a substantial usable text region.
+
+Avoid extremely narrow columns.
+
+The headline should have enough width
+to look strong and premium.
+
+When possible:
+
+- region width should normally be at least
+  around 380px
+
+- width between 420px and 560px is often useful
+
+But image safety is more important than these numbers.
+
+The region must:
+
+- fit the supplied content
+- avoid faces
+- avoid focal subjects
+- remain inside the canvas
+- maintain professional margins
+- create balanced composition
+
+=====================================================
+ALIGNMENT
+=====================================================
+
+Choose:
+
+"left"
+"center"
+or
+"right"
+
+based on the actual image.
+
+Do NOT automatically use left alignment.
+
+=====================================================
+CONTENT DENSITY
+=====================================================
+
+The poster should NOT look like
+a document placed over a photograph.
+
+Business name should normally remain.
+
+Headline should normally remain.
+
+Location should normally remain.
+
+CATEGORY:
+
+Set:
+
+showCategory = false
+
+when the category:
+
+- is too long
+- is redundant
+- creates clutter
+- does not fit naturally
+
+SUBHEADING / SUPPORTING TEXT:
+
+For busy images:
+
+normally show either:
+
+- subheading
+
+OR
+
+- supporting poster text
+
+rather than forcing both.
+
+Show both only when sufficient clean space exists.
+
+FEATURES:
+
+maxFeaturePoints must be:
+
+0
+1
+2
+3
+or
+4
+
+Use:
+
+0 or 1
+for very minimal layouts
+
+2 or 3
+for compact layouts
+
+4
+only when enough clean space exists
+
+=====================================================
+LOCATION
+=====================================================
+
+Location may be positioned separately
+from the main text region.
+
+Choose:
+
+x
+y
+width
+align
+
+Avoid placing location over:
+
+- faces
+- people
+- products
+- important visual details
+
+=====================================================
+IMPORTANT RULES
+=====================================================
+
+- No CTA button.
+- No fake button.
+- Do not invent text.
+- Do not modify supplied text.
+- Do not redraw the image.
+- Do not choose visual styling.
+- Do not choose font sizes.
+- Do not choose colors.
+- Do not choose gradient strength.
+- Protect focal subjects above everything else.
+
+=====================================================
+RETURN JSON ONLY
+=====================================================
+
+Return exactly:
 
 {
-  "layoutTemplate": "templateA",
   "facesPresent": true,
-  "facePositions": ["center-right"],
-  "mainSubjectPosition": "right",
-  "cleanRegions": ["left"],
-  "unsafeRegions": ["center-right"],
-  "reason": "Short explanation of why this template avoids important subjects."
+
+  "facePositions": [
+    "center-right"
+  ],
+
+  "mainSubjectPosition": "center-right",
+
+  "cleanRegions": [
+    "left"
+  ],
+
+  "unsafeRegions": [
+    "center",
+    "right"
+  ],
+
+  "layoutPlan": {
+
+    "contentRegion": {
+      "x": 60,
+      "y": 70,
+      "width": 470,
+      "height": 820
+    },
+
+    "alignment": "left",
+
+    "showCategory": true,
+
+    "showSubheading": true,
+
+    "showPosterText": true,
+
+    "showFeatures": true,
+
+    "maxFeaturePoints": 4,
+
+    "contentDensity": "standard",
+
+    "location": {
+      "x": 65,
+      "y": 995,
+      "width": 360,
+      "align": "left"
+    }
+  },
+
+  "reason":
+    "Explain briefly why this placement protects the important subjects."
 }
 `;
 
@@ -303,8 +541,10 @@ Return JSON only:
     const response =
       await openai.responses.create({
         model:
-          process.env.OPENAI_VISION_MODEL ||
-          process.env.OPENAI_TEXT_MODEL ||
+          process.env
+            .OPENAI_VISION_MODEL ||
+          process.env
+            .OPENAI_TEXT_MODEL ||
           "gpt-5",
 
         input: [
@@ -313,17 +553,22 @@ Return JSON only:
 
             content: [
               {
-                type: "input_text",
-                text: prompt,
+                type:
+                  "input_text",
+
+                text:
+                  prompt,
               },
 
               {
-                type: "input_image",
+                type:
+                  "input_image",
 
                 image_url:
                   `data:image/png;base64,${imageBase64}`,
 
-                detail: "high",
+                detail:
+                  "high",
               },
             ],
           },
@@ -334,27 +579,21 @@ Return JSON only:
       response.output_text || "";
 
     const result =
-      extractJsonFromText(rawText);
-
-    const selectedTemplate =
-      String(
-        result.layoutTemplate || ""
-      ).trim();
+      extractJsonFromText(
+        rawText
+      );
 
     if (
-      !VALID_POSTER_TEMPLATES.includes(
-        selectedTemplate
-      )
+      !result.layoutPlan ||
+      !result.layoutPlan
+        .contentRegion
     ) {
       throw new Error(
-        `Invalid layout template returned by AI: ${selectedTemplate}`
+        "AI did not return a valid poster placement plan"
       );
     }
 
     return {
-      layoutTemplate:
-        selectedTemplate,
-
       facesPresent:
         Boolean(
           result.facesPresent
@@ -368,7 +607,8 @@ Return JSON only:
           : [],
 
       mainSubjectPosition:
-        result.mainSubjectPosition ||
+        result
+          .mainSubjectPosition ||
         "",
 
       cleanRegions:
@@ -385,34 +625,74 @@ Return JSON only:
           ? result.unsafeRegions
           : [],
 
+      layoutPlan:
+        result.layoutPlan,
+
       reason:
-        result.reason ||
-        "",
+        result.reason || "",
     };
   } catch (error) {
     console.log(
-      "POSTER LAYOUT ANALYSIS FAILED:",
+      "DYNAMIC POSTER PLACEMENT ANALYSIS FAILED:",
       error.message
     );
 
+    // Emergency fallback only.
     return {
-      layoutTemplate:
-        "templateG",
-
       facesPresent:
         false,
 
-      facePositions: [],
+      facePositions:
+        [],
 
       mainSubjectPosition:
         "",
 
-      cleanRegions: [],
+      cleanRegions:
+        [],
 
-      unsafeRegions: [],
+      unsafeRegions:
+        [],
+
+      layoutPlan: {
+        contentRegion: {
+          x: 60,
+          y: 70,
+          width: 470,
+          height: 820,
+        },
+
+        alignment:
+          "left",
+
+        showCategory:
+          true,
+
+        showSubheading:
+          true,
+
+        showPosterText:
+          true,
+
+        showFeatures:
+          true,
+
+        maxFeaturePoints:
+          4,
+
+        contentDensity:
+          "standard",
+
+        location: {
+          x: 65,
+          y: 995,
+          width: 360,
+          align: "left",
+        },
+      },
 
       reason:
-        "AI layout analysis failed. Used the minimal cinematic fallback template.",
+        "AI placement analysis failed; emergency safe left placement used.",
     };
   }
 };
@@ -479,239 +759,99 @@ app.get("/api/ai/generated-posts", protect, adminOnly, async (req, res) => {
   }
 });
 
-app.post("/api/ai/generate-gbp-content", protect, adminOnly, async (req, res) => {
-  try {
-    const { clientId, postType, year, month } = req.body;
+// =====================================================
+// GENERATE AI GBP CONTENT
+// MANUAL ADMIN ROUTE
+// =====================================================
 
-    if (!clientId) {
-      return res.status(400).json({
-        message: "clientId is required",
-      });
-    }
-
-    if (!process.env.OPENAI_API_KEY) {
-      return res.status(500).json({
-        message: "OPENAI_API_KEY is missing in .env file",
-      });
-    }
-
-    const client = await CtsClient.findOne({ clientId }).lean();
-
-    const eligibilityError = checkAiPostEligibility(client);
-
-    if (eligibilityError) {
-      return res.status(400).json({
-        message: "Client is not eligible for AI GBP content generation",
-        reason: eligibilityError,
-      });
-    }
-
-    const currentMonth = getCurrentIndiaMonth();
-
-    let selectedYear = Number(year || currentMonth.year);
-    let selectedMonth = Number(month || currentMonth.month);
-
-    let keywordReport = null;
-
+app.post(
+  "/api/ai/generate-gbp-content",
+  protect,
+  adminOnly,
+  async (req, res) => {
     try {
-      keywordReport = await buildKeywordReport(
-        client.googleLocationId,
-        selectedYear,
-        selectedMonth
+      const {
+        clientId,
+        postType,
+        year,
+        month,
+      } = req.body;
+
+      const result =
+        await generateAiContentForClient({
+          clientId,
+
+          postType:
+            postType ||
+            "manual",
+
+          year,
+
+          month,
+
+          generatedBy:
+            req.user?.phone ||
+            req.user?.name ||
+            "admin",
+        });
+
+      res.json({
+        message:
+          "AI GBP content generated successfully",
+
+        generatedPost:
+          result.generatedPost,
+
+        aiSourceData:
+          result.aiSourceData,
+      });
+    } catch (error) {
+      console.log(
+        "AI CONTENT GENERATION ERROR:",
+        error.message
       );
 
-      if (!keywordReport.topKeywords || keywordReport.topKeywords.length === 0) {
-        const latestKeyword = await KeywordImpression.findOne({
-          googleLocationId: normalizeLocationId(client.googleLocationId),
-        })
-          .sort({ year: -1, month: -1 })
-          .lean();
+      const isClientError =
+        String(
+          error.message ||
+          ""
+        ).includes(
+          "not eligible"
+        ) ||
+        String(
+          error.message ||
+          ""
+        ).includes(
+          "clientId is required"
+        ) ||
+        String(
+          error.message ||
+          ""
+        ).includes(
+          "unsupported service claims"
+        );
 
-        if (latestKeyword) {
-          selectedYear = latestKeyword.year;
-          selectedMonth = latestKeyword.month;
-
-          keywordReport = await buildKeywordReport(
-            client.googleLocationId,
-            selectedYear,
-            selectedMonth
-          );
-        }
-      }
-    } catch (keywordError) {
-      keywordReport = {
-        topKeywords: [],
-        keywordTrend: {
-          series: [],
-          data: [],
-        },
-      };
-    }
-
-    const previousPosts = await GeneratedPost.find({ clientId })
-      .sort({ createdAt: -1 })
-      .limit(8)
-      .lean();
-
-    const totalPreviousPostCount = await GeneratedPost.countDocuments({
-      clientId,
-    });
-
-    const selectedVariant = selectNextPosterVariant(previousPosts);
-    const selectedCaptionOpening = selectNextCaptionOpening({
-      previousPosts,
-      totalPreviousPostCount,
-    });
-
-    const prompt = buildAiPostPrompt({
-      client,
-      previousPosts,
-      keywordReport,
-      year: selectedYear,
-      month: selectedMonth,
-      selectedVariant,
-      selectedCaptionOpening,
-    });
-
-    let rawText = "";
-    let aiContent = null;
-    let duplicateCaptionIssue = null;
-
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      const retryInstruction =
-        attempt === 1
-          ? ""
-          : buildDuplicateCaptionRetryInstruction(duplicateCaptionIssue);
-
-      const response = await openai.responses.create({
-        model: process.env.OPENAI_TEXT_MODEL || "gpt-5",
-        input: `${prompt}\n\n${retryInstruction}`,
-      });
-
-      rawText = response.output_text || "";
-      aiContent = extractJsonFromText(rawText);
-
-      const unsupportedServicePhrases = findUnsupportedServicePhrases(aiContent, client);
-
-      if (unsupportedServicePhrases.length > 0) {
-        return res.status(400).json({
+      res
+        .status(
+          isClientError
+            ? 400
+            : 500
+        )
+        .json({
           message:
-            "AI generated unsupported service claims. Please regenerate content after checking the client's allowed services.",
-          unsupportedServicePhrases,
+            "Failed to generate AI GBP content",
+
+          error:
+            error.message,
         });
-      }
-
-      applyCaptionOpeningStyle({
-        aiContent,
-        client,
-        selectedCaptionOpening,
-        totalPreviousPostCount,
-      });
-
-      duplicateCaptionIssue = findSimilarPreviousCaption(aiContent, previousPosts);
-
-      if (!duplicateCaptionIssue) {
-        break;
-      }
     }
-
-    if (duplicateCaptionIssue) {
-      aiContent.caption = buildBackendUniqueCaption({
-        client,
-        aiContent,
-        selectedCaptionOpening,
-        selectedVariant,
-        keywordReport,
-        totalPreviousPostCount,
-      });
-
-      aiContent.noRepeatReason = `${aiContent.noRepeatReason || ""} Backend detected similarity with a previous caption and rebuilt the caption using a fresh local SEO structure.`;
-    }
-
-    const generatedPost = await GeneratedPost.create({
-      clientId: client.clientId,
-
-      businessName: client.businessName,
-      businessCategory: client.businessCategory || "",
-      businessLocation: client.businessLocation || "",
-
-      googleAccountName: client.googleAccountName || "",
-      googleLocationName: client.googleLocationName || "",
-      googleLocationId: client.googleLocationId || "",
-      googleBusinessTitle: client.googleBusinessTitle || "",
-
-      postType: postType || "manual",
-      status: "content_generated",
-
-      content: {
-        variantId: aiContent.variantId || selectedVariant.variantId,
-        designFamily: aiContent.designFamily || selectedVariant.designFamily,
-        layoutTemplate: "",
-        visualCategory: aiContent.visualCategory || selectedVariant.visualCategory,
-        backgroundScene: aiContent.backgroundScene || selectedVariant.backgroundScene,
-        compositionStyle: aiContent.compositionStyle || "",
-
-        captionOpeningId: selectedCaptionOpening.openingId,
-        captionOpeningInstruction: selectedCaptionOpening.openingInstruction,
-
-        weeklyTheme: aiContent.weeklyTheme || "",
-        layoutType: aiContent.layoutType || "",
-        visualScene: aiContent.visualScene || "",
-        colorPalette: aiContent.colorPalette || "",
-        posterStyle: aiContent.posterStyle || "",
-
-posterBusinessName:
-  aiContent.posterBusinessName ||
-  client.googleBusinessTitle ||
-  client.businessName ||
-  "",
-
-posterLocation:
-  aiContent.posterLocation ||
-  client.businessLocation ||
-  "",
-
-headline: aiContent.headline || "",
-        posterSubheading: aiContent.posterSubheading || "",
-        posterText: aiContent.posterText || "",
-        featurePoints: Array.isArray(aiContent.featurePoints)
-  ? aiContent.featurePoints.slice(0, 4)
-  : [],
-
-        caption: aiContent.caption || "",
-        ctaText: aiContent.ctaText || "",
-        hashtags: Array.isArray(aiContent.hashtags) ? aiContent.hashtags : [],
-
-        imagePrompt: aiContent.imagePrompt || "",
-        noRepeatReason: aiContent.noRepeatReason || "",
-      },
-
-      rawAiOutput: rawText,
-      generatedBy: req.user?.phone || req.user?.name || "admin",
-    });
-
-    res.json({
-      message: "AI GBP content generated successfully",
-      generatedPost,
-      aiSourceData: {
-        selectedYear,
-        selectedMonth,
-        selectedCaptionOpening,
-        previousPostsChecked: previousPosts.length,
-        totalPreviousPostCount,
-        topKeywordsUsed: keywordReport?.topKeywords || [],
-        targetKeywordsUsed: client.businessProfile?.targetKeywords || [],
-        servicesUsed: client.businessProfile?.servicesOffered || [],
-        selectedPosterStyle: selectedVariant,
-      },
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: "Failed to generate AI GBP content",
-      error: error.message,
-    });
   }
-});
+);
+
+// =====================================================
+// GENERATE AI POSTER
+// MANUAL ADMIN ROUTE
+// =====================================================
 
 app.post(
   "/api/ai/generated-posts/:postId/generate-poster",
@@ -719,190 +859,56 @@ app.post(
   adminOnly,
   async (req, res) => {
     try {
-      const { postId } = req.params;
+      const {
+        postId,
+      } = req.params;
 
-      const generatedPost = await GeneratedPost.findById(postId);
-
-      if (!generatedPost) {
-        return res.status(404).json({
-          message: "Generated post not found",
+      const result =
+        await generatePosterForPost({
+          postId,
         });
-      }
-
-      if (!process.env.OPENAI_API_KEY) {
-        return res.status(500).json({
-          message: "OPENAI_API_KEY is missing in .env file",
-        });
-      }
-
-      const uploadsDir = path.join(__dirname, "uploads", "posts");
-
-      if (!fs.existsSync(uploadsDir)) {
-        fs.mkdirSync(uploadsDir, { recursive: true });
-      }
-
-      const baseFileName = `gbp-post-${generatedPost.clientId}-${generatedPost._id}`;
-      const backgroundFileName = `${baseFileName}-ai-bg.png`;
-      const finalFileName = `${baseFileName}.png`;
-
-      const backgroundPath = path.join(uploadsDir, backgroundFileName);
-      const finalPath = path.join(uploadsDir, finalFileName);
-
-      const client = await CtsClient.findOne({
-        clientId: generatedPost.clientId,
-      }).lean();
-
-      if (!client) {
-        return res.status(404).json({
-          message: "CTS client not found for this generated post",
-        });
-      }
-
-      const visualProfile =
-        resolveBusinessVisualProfile(client);
-
-      console.log(
-        "POSTER VISUAL PROFILE:",
-        generatedPost.clientId,
-        visualProfile
-      );
-
-      const imagePrompt = buildAiPosterBackgroundPrompt(
-        generatedPost,
-        client
-      );
-
-      const imageResponse = await openai.images.generate({
-        model: process.env.OPENAI_IMAGE_MODEL || "gpt-image-1",
-        prompt: imagePrompt,
-        size: "1024x1024",
-        quality: "high",
-        background: "opaque",
-        output_format: "png",
-        n: 1,
-      });
-
-      const imageBase64 = imageResponse.data?.[0]?.b64_json;
-
-      if (!imageBase64) {
-        throw new Error("AI image generation did not return image data");
-      }
-
-      const aiBackgroundBuffer = Buffer.from(imageBase64, "base64");
-
-      await sharp(aiBackgroundBuffer)
-  .resize(1080, 1080, {
-    fit: "cover",
-  })
-  .png()
-  .toFile(backgroundPath);
-
-// =====================================================
-// ANALYZE ACTUAL GENERATED IMAGE BEFORE CHOOSING LAYOUT
-// =====================================================
-
-const previousPosterPosts =
-  await GeneratedPost.find({
-    clientId:
-      generatedPost.clientId,
-
-    _id: {
-      $ne: generatedPost._id,
-    },
-  })
-    .sort({
-      createdAt: -1,
-    })
-    .limit(8)
-    .select(
-      "content.layoutTemplate content.weeklyTheme content.designFamily"
-    )
-    .lean();
-
-const layoutAnalysis =
-  await analyzePosterImageAndChooseLayout({
-    imageBase64,
-    generatedPost,
-    previousPosts:
-      previousPosterPosts,
-  });
-
-console.log(
-  "POSTER LAYOUT ANALYSIS:",
-  generatedPost.clientId,
-  layoutAnalysis
-);
-
-// =====================================================
-// SAVE FINAL AI-SELECTED TEMPLATE
-// =====================================================
-
-generatedPost.content.layoutTemplate =
-  layoutAnalysis.layoutTemplate;
-
-generatedPost.markModified(
-  "content"
-);
-
-await generatedPost.save();
-
-// =====================================================
-// NOW CREATE OVERLAY USING THE SELECTED TEMPLATE
-// =====================================================
-
-const overlaySvg =
-  getPosterOverlaySvg({
-    post: generatedPost,
-  });
-
-      await sharp(backgroundPath)
-        .composite([
-          {
-            input: Buffer.from(overlaySvg),
-            top: 0,
-            left: 0,
-          },
-        ])
-        .png()
-        .toFile(finalPath);
-
-      const backendPublicUrl =
-        process.env.BACKEND_PUBLIC_URL || "http://localhost:5000";
-
-      const publicUrl = `${backendPublicUrl}/uploads/posts/${finalFileName}`;
-
-      generatedPost.poster = {
-        fileName: finalFileName,
-        localPath: finalPath,
-        publicUrl,
-      };
-
-      generatedPost.status = "poster_generated";
-      await generatedPost.save();
 
       res.json({
-  message:
-    "AI background poster generated successfully",
+        message:
+          "AI background poster generated successfully",
 
-  generatedPost,
+        generatedPost:
+          result.generatedPost,
 
-  posterUrl:
-    publicUrl,
+        posterUrl:
+          result.posterUrl,
 
-  backgroundUrl:
-    `${backendPublicUrl}/uploads/posts/${backgroundFileName}`,
+        backgroundUrl:
+          result.backgroundUrl,
 
-  layoutAnalysis,
-});
+        layoutAnalysis:
+          result.layoutAnalysis,
+      });
     } catch (error) {
-      console.log("POSTER GENERATION ERROR START");
-      console.log("Error message:", error.message);
-      console.log("OpenAI error data:", error.response?.data || error.error || "");
-      console.log("Full error:", error);
-      console.log("POSTER GENERATION ERROR END");
+      console.log(
+        "POSTER GENERATION ERROR START"
+      );
+
+      console.log(
+        "Error message:",
+        error.message
+      );
+
+      console.log(
+        "OpenAI error data:",
+        error.response?.data ||
+          error.error ||
+          ""
+      );
+
+      console.log(
+        "POSTER GENERATION ERROR END"
+      );
 
       res.status(500).json({
-        message: "Failed to generate AI background poster",
+        message:
+          "Failed to generate AI background poster",
+
         error:
           error.response?.data ||
           error.error?.message ||
@@ -913,137 +919,63 @@ const overlaySvg =
   }
 );
 
+// =====================================================
+// PUBLISH GENERATED POST TO GOOGLE
+// MANUAL ADMIN ROUTE
+// =====================================================
+
 app.post(
   "/api/google/generated-posts/:postId/publish",
   protect,
   adminOnly,
   async (req, res) => {
     try {
-      const { postId } = req.params;
+      const {
+        postId,
+      } = req.params;
 
-      const generatedPost = await GeneratedPost.findById(postId);
-
-      if (!generatedPost) {
-        return res.status(404).json({
-          message: "Generated post not found",
+      const result =
+        await publishGeneratedPostToGoogle({
+          postId,
         });
-      }
 
-      if (!generatedPost.poster?.publicUrl) {
-        return res.status(400).json({
-          message: "Poster is not generated yet. Generate poster before posting to GBP.",
-        });
-      }
-
-      if (
-        generatedPost.poster.publicUrl.includes("localhost") ||
-        generatedPost.poster.publicUrl.includes("127.0.0.1")
-      ) {
-        return res.status(400).json({
-          message:
-            "Poster URL is localhost. Google cannot fetch localhost images. Set BACKEND_PUBLIC_URL to a public HTTPS domain, regenerate poster, then publish.",
-          currentPosterUrl: generatedPost.poster.publicUrl,
-        });
-      }
-
-      if (!generatedPost.googleAccountName || !generatedPost.googleLocationName) {
-        return res.status(400).json({
-          message: "Google account/location is missing for this generated post.",
-        });
-      }
-
-      const oauth2Client = await getConnectedOAuthClient();
-
-      const content = generatedPost.content || {};
-
-      const hashtags = Array.isArray(content.hashtags)
-        ? content.hashtags.join(" ")
-        : "";
-
-      const summary = `${content.caption || ""}\n\n${hashtags}`.trim();
-
-      if (!summary) {
-        return res.status(400).json({
-          message: "Post caption is empty. Generate content again.",
-        });
-      }
-
-      const safeSummary =
-        summary.length > 1400 ? `${summary.slice(0, 1397)}...` : summary;
-
-      const postBody = {
-        languageCode: "en-US",
-        summary: safeSummary,
-        topicType: "STANDARD",
-        callToAction: {
-          actionType: "CALL",
-        },
-        media: [
-          {
-            mediaFormat: "PHOTO",
-            sourceUrl: generatedPost.poster.publicUrl,
-          },
-        ],
-      };
-
-      const url = `https://mybusiness.googleapis.com/v4/${generatedPost.googleAccountName}/${generatedPost.googleLocationName}/localPosts`;
-
-      const response = await oauth2Client.request({
-        url,
-        method: "POST",
-        data: postBody,
-        agent: googleApiAgent,
-      });
-
-      const googleState = response.data.state || "PROCESSING";
-
-      let appStatus = "google_processing";
-
-      if (googleState === "LIVE" || googleState === "RECURRING") {
-        appStatus = "posted_to_google";
-      }
-
-      if (googleState === "REJECTED") {
-        appStatus = "google_rejected";
-      }
-
-      generatedPost.status = appStatus;
-      generatedPost.googlePost = {
-        postName: response.data.name || "",
-        state: googleState,
-        searchUrl: response.data.searchUrl || "",
-        response: response.data,
-        postedAt: new Date(),
-        lastCheckedAt: new Date(),
-      };
-      generatedPost.error = "";
-
-      await generatedPost.save();
+      const appStatus =
+        result.generatedPost
+          .status;
 
       res.json({
         message:
-          appStatus === "posted_to_google"
+          appStatus ===
+          "posted_to_google"
             ? "Post is live on Google Business Profile"
-            : appStatus === "google_rejected"
+            : appStatus ===
+                "google_rejected"
               ? "Post was submitted but rejected by Google"
               : "Post submitted successfully. Google is still processing it.",
-        generatedPost,
-        googleState,
-        googleResponse: response.data,
+
+        generatedPost:
+          result.generatedPost,
+
+        googleState:
+          result.googleState,
+
+        googleResponse:
+          result.googleResponse,
       });
     } catch (error) {
-      const errorMessage = error.response?.data
-        ? JSON.stringify(error.response.data)
-        : error.message;
-
-      await GeneratedPost.findByIdAndUpdate(req.params.postId, {
-        status: "failed",
-        error: errorMessage,
-      });
+      console.log(
+        "GOOGLE POST PUBLISH ERROR:",
+        error.response?.data ||
+          error.message
+      );
 
       res.status(500).json({
-        message: "Failed to publish post to Google Business Profile",
-        error: error.response?.data || error.message,
+        message:
+          "Failed to publish post to Google Business Profile",
+
+        error:
+          error.response?.data ||
+          error.message,
       });
     }
   }
@@ -1131,6 +1063,7 @@ mongoose
 
     startJobs();
     startReviewAutomationJob();
+    startPosterAutomationJob();
 
     app.listen(PORT, () => {
       console.log(`CTS GBP API test backend running on port ${PORT}`);

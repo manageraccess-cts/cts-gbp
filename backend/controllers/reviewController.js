@@ -40,6 +40,7 @@ const {
   previewTodayReviewReplies,
   generateTodayEligibleReviewReplies,
   postAutomaticReviewReplies,
+  runManualReviewAutomationForClient,
   runTodayReviewAutomation,
 } = require(
   "../services/reviewAutomationService"
@@ -897,13 +898,16 @@ const postReviewReply = async (
     };
 
     review.aiReply.status =
-      "posted";
+  "posted";
 
-    review.aiReply.postedAt =
-      new Date();
+review.aiReply.postedAt =
+  new Date();
 
-    review.aiReply.lastError =
-      "";
+review.aiReply.replySource =
+  "individual";
+
+review.aiReply.lastError =
+  "";
 
     await review.save();
 
@@ -1043,6 +1047,477 @@ const postReviewReply = async (
     });
   }
 };
+
+// =====================================================
+// GET REVIEW REPLY HISTORY
+// =====================================================
+
+const getReviewReplyHistory =
+  async (
+    req,
+    res
+  ) => {
+    try {
+      const formatter =
+        new Intl.DateTimeFormat(
+          "en-CA",
+          {
+            timeZone:
+              "Asia/Kolkata",
+
+            year:
+              "numeric",
+
+            month:
+              "2-digit",
+
+            day:
+              "2-digit",
+          }
+        );
+
+      const today =
+        formatter.format(
+          new Date()
+        );
+
+      const selectedDate =
+        String(
+          req.query.date ||
+            today
+        ).trim();
+
+      const source =
+        String(
+          req.query.source ||
+            "all"
+        ).trim();
+
+      const ratingRaw =
+        String(
+          req.query.rating ||
+            ""
+        ).trim();
+
+      const clientId =
+        String(
+          req.query.clientId ||
+            ""
+        ).trim();
+
+      // -----------------------------------------
+      // DATE VALIDATION
+      // -----------------------------------------
+
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(
+          selectedDate
+        )
+      ) {
+        return res
+          .status(400)
+          .json({
+            message:
+              "Invalid date format. Use YYYY-MM-DD.",
+          });
+      }
+
+      const startDate =
+        new Date(
+          `${selectedDate}T00:00:00.000+05:30`
+        );
+
+      if (
+        Number.isNaN(
+          startDate.getTime()
+        )
+      ) {
+        return res
+          .status(400)
+          .json({
+            message:
+              "Invalid history date",
+          });
+      }
+
+      const endDate =
+        new Date(
+          startDate.getTime() +
+            24 *
+              60 *
+              60 *
+              1000
+        );
+
+      // -----------------------------------------
+      // SOURCE VALIDATION
+      // -----------------------------------------
+
+      const allowedSources =
+        new Set([
+          "all",
+          "automatic",
+          "manual_bulk",
+          "individual",
+          "legacy",
+        ]);
+
+      if (
+        !allowedSources.has(
+          source
+        )
+      ) {
+        return res
+          .status(400)
+          .json({
+            message:
+              "Invalid reply source",
+          });
+      }
+
+      // -----------------------------------------
+      // BUILD QUERY
+      // -----------------------------------------
+
+      const query = {
+        "aiReply.status":
+          "posted",
+
+        "aiReply.postedAt": {
+          $gte:
+            startDate,
+
+          $lt:
+            endDate,
+        },
+      };
+
+      if (clientId) {
+        query.clientId =
+          clientId;
+      }
+
+      if (
+        source ===
+        "legacy"
+      ) {
+        query[
+          "aiReply.replySource"
+        ] = {
+          $in: [
+            "",
+            null,
+          ],
+        };
+      } else if (
+        source !==
+        "all"
+      ) {
+        query[
+          "aiReply.replySource"
+        ] = source;
+      }
+
+      if (ratingRaw) {
+        const rating =
+          Number(
+            ratingRaw
+          );
+
+        if (
+          !Number.isInteger(
+            rating
+          ) ||
+          rating < 1 ||
+          rating > 5
+        ) {
+          return res
+            .status(400)
+            .json({
+              message:
+                "Rating must be between 1 and 5",
+            });
+        }
+
+        query.ratingNumber =
+          rating;
+      }
+
+      // -----------------------------------------
+      // GET POSTED REVIEWS
+      // -----------------------------------------
+
+      const reviews =
+        await GoogleReview.find(
+          query
+        )
+          .select(
+            [
+              "_id",
+              "clientId",
+              "businessName",
+              "reviewId",
+              "reviewName",
+              "reviewer",
+              "ratingNumber",
+              "starRating",
+              "comment",
+              "reviewCreateTime",
+              "googleReply",
+              "aiReply.generatedText",
+              "aiReply.editedText",
+              "aiReply.status",
+              "aiReply.postedAt",
+              "aiReply.replySource",
+            ].join(" ")
+          )
+          .sort({
+            "aiReply.postedAt":
+              -1,
+
+            _id:
+              -1,
+          })
+          .lean();
+
+      // -----------------------------------------
+      // BUILD BUSINESS GROUPS
+      // -----------------------------------------
+
+      const businessMap =
+        new Map();
+
+      const sourceCounts = {
+        automatic:
+          0,
+
+        manualBulk:
+          0,
+
+        individual:
+          0,
+
+        legacy:
+          0,
+      };
+
+      const ratingCounts = {
+        5: 0,
+        4: 0,
+        3: 0,
+        2: 0,
+        1: 0,
+      };
+
+      for (
+        const review
+        of reviews
+      ) {
+        const replySource =
+          String(
+            review.aiReply
+              ?.replySource ||
+              ""
+          ).trim();
+
+        if (
+          replySource ===
+          "automatic"
+        ) {
+          sourceCounts
+            .automatic += 1;
+        } else if (
+          replySource ===
+          "manual_bulk"
+        ) {
+          sourceCounts
+            .manualBulk += 1;
+        } else if (
+          replySource ===
+          "individual"
+        ) {
+          sourceCounts
+            .individual += 1;
+        } else {
+          sourceCounts
+            .legacy += 1;
+        }
+
+        const rating =
+          Number(
+            review.ratingNumber ||
+              0
+          );
+
+        if (
+          ratingCounts[
+            rating
+          ] !== undefined
+        ) {
+          ratingCounts[
+            rating
+          ] += 1;
+        }
+
+        const key =
+          String(
+            review.clientId ||
+              "unknown"
+          );
+
+        if (
+          !businessMap.has(
+            key
+          )
+        ) {
+          businessMap.set(
+            key,
+            {
+              clientId:
+                review.clientId ||
+                "",
+
+              businessName:
+                review.businessName ||
+                review.clientId ||
+                "Unknown Business",
+
+              totalReplies:
+                0,
+
+              reviews:
+                [],
+            }
+          );
+        }
+
+        const business =
+          businessMap.get(
+            key
+          );
+
+        business.totalReplies +=
+          1;
+
+        business.reviews.push({
+          mongoReviewId:
+            review._id,
+
+          reviewId:
+            review.reviewId ||
+            "",
+
+          reviewerName:
+            review.reviewer
+              ?.displayName ||
+            "Google Customer",
+
+          reviewerPhoto:
+            review.reviewer
+              ?.profilePhotoUrl ||
+            "",
+
+          rating:
+            review.ratingNumber ||
+            0,
+
+          reviewComment:
+            review.comment ||
+            "",
+
+          reviewCreateTime:
+            review.reviewCreateTime,
+
+          replyText:
+            review.googleReply
+              ?.comment ||
+            review.aiReply
+              ?.editedText ||
+            review.aiReply
+              ?.generatedText ||
+            "",
+
+          replySource:
+            replySource ||
+            "legacy",
+
+          postedAt:
+            review.aiReply
+              ?.postedAt ||
+            null,
+
+          googleState:
+            review.googleReply
+              ?.state ||
+            "",
+        });
+      }
+
+      const businesses =
+        Array.from(
+          businessMap.values()
+        );
+
+      res.json({
+        message:
+          "Review reply history fetched successfully",
+
+        date:
+          selectedDate,
+
+        filters: {
+          source,
+          rating:
+            ratingRaw ||
+            "",
+          clientId,
+        },
+
+        summary: {
+          totalReplies:
+            reviews.length,
+
+          totalBusinesses:
+            businesses.length,
+
+          automatic:
+            sourceCounts
+              .automatic,
+
+          manualBulk:
+            sourceCounts
+              .manualBulk,
+
+          individual:
+            sourceCounts
+              .individual,
+
+          legacy:
+            sourceCounts
+              .legacy,
+
+          ratingCounts,
+        },
+
+        businesses,
+      });
+    } catch (error) {
+      console.log(
+        "REVIEW REPLY HISTORY ERROR:",
+        error
+      );
+
+      res
+        .status(500)
+        .json({
+          message:
+            "Failed to load review reply history",
+
+          error:
+            error.message,
+        });
+    }
+  };
 
 // =====================================================
 // GET TODAY'S REVIEW AUTOMATION CLIENTS
@@ -1262,6 +1737,60 @@ const postTodayReviewAutomationReplies =
   };
 
   // =====================================================
+// MANUALLY REPLY TO ALL ELIGIBLE REVIEWS
+// FOR ONE SELECTED BUSINESS
+// =====================================================
+
+const runClientReviewAutomationNow =
+  async (
+    req,
+    res
+  ) => {
+    try {
+      const {
+        clientId,
+      } = req.params;
+
+      const result =
+        await runManualReviewAutomationForClient({
+          clientId,
+        });
+
+      res.json({
+        message:
+          "Manual review reply run completed",
+
+        ...result,
+      });
+    } catch (error) {
+      console.log(
+        "MANUAL CLIENT REVIEW AUTOMATION ERROR:",
+        error.response?.data ||
+          error.message
+      );
+
+      res
+        .status(
+          error.statusCode ||
+            500
+        )
+        .json({
+          message:
+            error.statusCode
+              ? error.message
+              : "Manual review reply run failed",
+
+          error:
+            error.statusCode
+              ? undefined
+              : error.response
+                  ?.data ||
+                error.message,
+        });
+    }
+  };
+
+  // =====================================================
 // RUN COMPLETE REVIEW AUTOMATION NOW
 // =====================================================
 
@@ -1313,10 +1842,12 @@ module.exports = {
   editReviewReply,
   approveReviewReply,
   postReviewReply,
+  getReviewReplyHistory,
   getTodayReviewAutomationClients,
   syncTodayReviewAutomationClients,
   previewTodayReviewAutomation,
   generateTodayReviewAutomationReplies,
   postTodayReviewAutomationReplies,
+  runClientReviewAutomationNow,
   runTodayReviewAutomationNow,
 };

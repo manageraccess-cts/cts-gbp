@@ -29,18 +29,63 @@ const normalizePhone = (phone = "") => {
 // GENERATE CLIENT ID
 // =====================================================
 
+// =====================================================
+// GENERATE CLIENT ID
+// =====================================================
+
 const generateClientId = async () => {
-        const count =
-            await CtsClient
-                .countDocuments();
+  const result =
+    await CtsClient.aggregate([
+      {
+        $match: {
+          clientId: {
+            $regex:
+              /^CTS-GBP-\d+$/,
+          },
+        },
+      },
 
-        const nextNumber =
-            count + 1;
+      {
+        $project: {
+          clientNumber: {
+            $toInt: {
+              $arrayElemAt: [
+                {
+                  $split: [
+                    "$clientId",
+                    "-",
+                  ],
+                },
+                2,
+              ],
+            },
+          },
+        },
+      },
 
-        return `CTS-GBP-${String(
-            nextNumber
-        ).padStart(4, "0")}`;
-    };
+      {
+        $sort: {
+          clientNumber: -1,
+        },
+      },
+
+      {
+        $limit: 1,
+      },
+    ]);
+
+  const highestNumber =
+    result.length > 0
+      ? result[0].clientNumber
+      : 0;
+
+  const nextNumber =
+    highestNumber + 1;
+
+  return `CTS-GBP-${String(
+    nextNumber
+  ).padStart(4, "0")}`;
+};
 
 // =====================================================
 // CREATE CLIENT

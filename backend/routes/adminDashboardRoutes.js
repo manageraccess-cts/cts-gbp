@@ -777,132 +777,139 @@ router.get(
         );
 
       /* =====================================================
-         SYNC HISTORY
-      ====================================================== */
+   SYNC HISTORY
+   Lightweight summary only
+====================================================== */
 
-      const syncLogs =
-        await SyncHistory.find(
-          {
-            status: {
-              $in: [
-                "completed",
-                "failed",
-              ],
-            },
-          }
-        )
-          .sort({
-            createdAt:
-              -1,
-          })
-          .limit(30)
-          .lean();
+const syncLogs =
+  await SyncHistory.find(
+    {
+      status: {
+        $in: [
+          "completed",
+          "failed",
+        ],
+      },
+    }
+  )
+    .select(
+      [
+        "successCount",
+        "failedCount",
+        "status",
+      ].join(" ")
+    )
+    .sort({
+      _id: -1,
+    })
+    .limit(30)
+    .lean();
 
-      let syncSuccessCount =
-        0;
+let syncSuccessCount =
+  0;
 
-      let syncFailureCount =
-        0;
+let syncFailureCount =
+  0;
 
-      syncLogs.forEach(
-        (log) => {
-          syncSuccessCount +=
-            Number(
-              log.successCount ||
-                0
-            );
-
-          syncFailureCount +=
-            Number(
-              log.failedCount ||
-                0
-            );
-        }
+syncLogs.forEach(
+  (log) => {
+    syncSuccessCount +=
+      Number(
+        log.successCount ||
+          0
       );
 
-      const totalSyncAttempts =
-        syncSuccessCount +
-        syncFailureCount;
+    syncFailureCount +=
+      Number(
+        log.failedCount ||
+          0
+      );
+  }
+);
 
-      const syncSuccessRate =
-        totalSyncAttempts >
-        0
-          ? Number(
-              (
-                (syncSuccessCount /
-                  totalSyncAttempts) *
-                100
-              ).toFixed(
-                1
-              )
-            )
-          : 0;
+const totalSyncAttempts =
+  syncSuccessCount +
+  syncFailureCount;
+
+const syncSuccessRate =
+  totalSyncAttempts >
+  0
+    ? Number(
+        (
+          (syncSuccessCount /
+            totalSyncAttempts) *
+          100
+        ).toFixed(
+          1
+        )
+      )
+    : 0;
 
       /* =====================================================
-         RECENT CLIENT SYNC ACTIVITY
-      ====================================================== */
+   RECENT CLIENT SYNC ACTIVITY
+====================================================== */
 
-      const recentSyncActivity =
-        [];
+const recentSyncActivity =
+  [];
 
-      for (
-        const log of syncLogs
-      ) {
-        const results =
-          Array.isArray(
-            log.results
-          )
-            ? log.results
-            : [];
+for (
+  const log of syncLogs
+) {
+  const results =
+    Array.isArray(
+      log.results
+    )
+      ? log.results
+      : [];
 
-        const syncTime =
-          log.endedAt ||
-          log.startedAt ||
-          log.createdAt;
+  const syncTime =
+    log.endedAt ||
+    log.startedAt ||
+    log.createdAt;
 
-        for (
-          const result of results
-        ) {
-          recentSyncActivity.push(
-            {
-              clientId:
-                result.clientId ||
-                "",
+  for (
+    const result of results
+  ) {
+    recentSyncActivity.push(
+      {
+        clientId:
+          result.clientId ||
+          "",
 
-              client:
-                result.businessName ||
-                result.clientId ||
-                "Unknown Client",
+        client:
+          result.businessName ||
+          result.clientId ||
+          "Unknown Client",
 
-              syncType:
-                log.syncType ||
-                "Sync",
+        syncType:
+          log.syncType ||
+          "Sync",
 
-              time:
-                syncTime,
+        time:
+          syncTime,
 
-              status:
-                result.success
-                  ? "Success"
-                  : "Failed",
-            }
-          );
-
-          if (
-            recentSyncActivity.length >=
-            5
-          ) {
-            break;
-          }
-        }
-
-        if (
-          recentSyncActivity.length >=
-          5
-        ) {
-          break;
-        }
+        status:
+          result.success
+            ? "Success"
+            : "Failed",
       }
+    );
+
+    if (
+      recentSyncActivity.length >=
+      5
+    ) {
+      break;
+    }
+  }
+
+  if (
+    recentSyncActivity.length >=
+    5
+  ) {
+    break;
+  }
+}
 
       /* =====================================================
          RESPONSE

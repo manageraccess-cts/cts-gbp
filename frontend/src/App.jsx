@@ -22,6 +22,7 @@ import GoogleMapping from "./pages/GoogleMapping";
 import AdminSyncCenter from "./pages/AdminSyncCenter";
 import AdminAiPostingCenter from "./pages/AdminAiPostingCenter";
 import AdminReviews from "./pages/AdminReviews";
+import AdminReviewHistory from "./pages/AdminReviewHistory";
 
 /* =========================================================
    CLIENT LAYOUT
@@ -247,6 +248,21 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+      {/* =====================================================
+    REVIEW REPLY HISTORY
+====================================================== */}
+
+<Route
+  path="/admin/review-history"
+  element={
+    <ProtectedRoute allowedRole="admin">
+      <AdminLayout>
+        <AdminReviewHistory />
+      </AdminLayout>
+    </ProtectedRoute>
+  }
+/>
 
       {/* =====================================================
           SYNC CENTER

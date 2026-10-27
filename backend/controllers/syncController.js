@@ -74,6 +74,8 @@ const syncAllNow = async (
 
 // =====================================================
 // GET SYNC HISTORY
+// Lightweight list only.
+// Full client-wise results are loaded separately by ID.
 // =====================================================
 
 const getSyncHistory =
@@ -85,8 +87,11 @@ const getSyncHistory =
       const logs =
         await SyncHistory
           .find()
+          .select(
+            "-results"
+          )
           .sort({
-            createdAt: -1,
+            _id: -1,
           })
           .limit(50)
           .lean();
@@ -98,6 +103,11 @@ const getSyncHistory =
         logs,
       });
     } catch (error) {
+      console.error(
+        "SYNC HISTORY LIST ERROR:",
+        error
+      );
+
       res.status(500).json({
         message:
           "Failed to fetch sync history",

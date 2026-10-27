@@ -19,11 +19,13 @@ const {
   editReviewReply,
   approveReviewReply,
   postReviewReply,
+  getReviewReplyHistory,
   getTodayReviewAutomationClients,
   syncTodayReviewAutomationClients,
   previewTodayReviewAutomation,
   generateTodayReviewAutomationReplies,
   postTodayReviewAutomationReplies,
+  runClientReviewAutomationNow,
   runTodayReviewAutomationNow,
 } = require(
   "../controllers/reviewController"
@@ -97,6 +99,14 @@ router.post(
   postReviewReply
 );
 
+// Review reply history
+router.get(
+  "/api/admin/review-reply-history",
+  protect,
+  adminOnly,
+  getReviewReplyHistory
+);
+
 router.get(
   "/api/admin/review-automation/eligible-today",
   protect,
@@ -130,6 +140,15 @@ router.post(
   protect,
   adminOnly,
   postTodayReviewAutomationReplies
+);
+
+// Manually run complete review reply
+// workflow for one selected business
+router.post(
+  "/api/admin/review-automation/run-client/:clientId",
+  protect,
+  adminOnly,
+  runClientReviewAutomationNow
 );
 
 router.post(

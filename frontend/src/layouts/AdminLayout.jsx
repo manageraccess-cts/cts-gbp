@@ -164,6 +164,11 @@ const AdminLayout = ({ children }) => {
       icon: "reviews",
     },
     {
+  label: "Review History",
+  path: "/admin/review-history",
+  icon: "history",
+},
+    {
       label: "Sync Center",
       path: "/admin/sync-center",
       icon: "sync",

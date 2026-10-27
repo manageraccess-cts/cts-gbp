@@ -106,6 +106,280 @@ const getPosterLocation = (post = {}) => {
 };
 
 // =====================================================
+// SHORT POSTER CATEGORY LABEL
+// =====================================================
+
+const getPosterCategoryLabel = (
+  post = {}
+) => {
+  const rawCategory =
+    String(
+      post.businessCategory ||
+      "Local Business"
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+
+  if (!rawCategory) {
+    return "LOCAL BUSINESS";
+  }
+
+  const parts =
+    rawCategory
+      .split(
+        /\s*[\/|,]\s*/
+      )
+      .map((item) =>
+        item.trim()
+      )
+      .filter(Boolean);
+
+  if (!parts.length) {
+    return "LOCAL BUSINESS";
+  }
+
+  // Keep only two useful category parts.
+  const uniqueParts = [];
+
+  for (const part of parts) {
+    const normalized =
+      part.toLowerCase();
+
+    if (
+      !uniqueParts.some(
+        (existing) =>
+          existing
+            .toLowerCase() ===
+          normalized
+      )
+    ) {
+      uniqueParts.push(part);
+    }
+
+    if (
+      uniqueParts.length >= 2
+    ) {
+      break;
+    }
+  }
+
+  let label =
+    uniqueParts.join(" • ");
+
+  if (label.length > 42) {
+    label =
+      uniqueParts[0] ||
+      rawCategory;
+  }
+
+  if (label.length > 42) {
+    label =
+      label
+        .slice(0, 40)
+        .trim();
+  }
+
+  return label.toUpperCase();
+};
+
+// =====================================================
+// DYNAMIC POSTER THEME
+// =====================================================
+
+const POSTER_THEME_BY_VARIANT = {
+  primary_offering_hero: {
+    primary: "#2563eb",
+    secondary: "#f59e0b",
+    tertiary: "#60a5fa",
+    soft: "#dbeafe",
+  },
+
+  customer_experience: {
+    primary: "#e11d48",
+    secondary: "#f59e0b",
+    tertiary: "#fb7185",
+    soft: "#ffe4e6",
+  },
+
+  business_environment: {
+    primary: "#15803d",
+    secondary: "#d97706",
+    tertiary: "#4ade80",
+    soft: "#dcfce7",
+  },
+
+  service_in_action: {
+    primary: "#f97316",
+    secondary: "#2563eb",
+    tertiary: "#fb923c",
+    soft: "#ffedd5",
+  },
+
+  feature_detail_focus: {
+    primary: "#9333ea",
+    secondary: "#db2777",
+    tertiary: "#c084fc",
+    soft: "#f3e8ff",
+  },
+
+  multi_feature_showcase: {
+    primary: "#1d4ed8",
+    secondary: "#84cc16",
+    tertiary: "#60a5fa",
+    soft: "#dbeafe",
+  },
+
+  premium_cinematic: {
+    primary: "#d97706",
+    secondary: "#fbbf24",
+    tertiary: "#fde68a",
+    soft: "#fef3c7",
+  },
+
+  local_context: {
+    primary: "#16a34a",
+    secondary: "#ea580c",
+    tertiary: "#86efac",
+    soft: "#dcfce7",
+  },
+};
+
+const resolvePosterTheme = (post = {}) => {
+  const variantId =
+    String(
+      post.content?.variantId ||
+        ""
+    ).trim();
+
+  return (
+    POSTER_THEME_BY_VARIANT[
+      variantId
+    ] || {
+      primary: "#2563eb",
+      secondary: "#14b8a6",
+      tertiary: "#60a5fa",
+      soft: "#dbeafe",
+    }
+  );
+};
+
+// =====================================================
+// APPLY THEME TO EXISTING SVG TEMPLATE
+// =====================================================
+
+const applyPosterThemeToSvg = ({
+  svg,
+  post,
+}) => {
+  const theme =
+    resolvePosterTheme(post);
+
+  let themedSvg =
+    String(svg || "");
+
+  const replacements = [
+    // Cyan / blue accents
+    [
+      /#22d3ee/gi,
+      theme.primary,
+    ],
+    [
+      /#38bdf8/gi,
+      theme.primary,
+    ],
+    [
+      /#67e8f9/gi,
+      theme.tertiary,
+    ],
+    [
+      /#7dd3fc/gi,
+      theme.tertiary,
+    ],
+
+    // Green / teal accents
+    [
+      /#10b981/gi,
+      theme.secondary,
+    ],
+    [
+      /#2dd4bf/gi,
+      theme.secondary,
+    ],
+    [
+      /#22c55e/gi,
+      theme.secondary,
+    ],
+    [
+      /#0f766e/gi,
+      theme.secondary,
+    ],
+    [
+      /#a3e635/gi,
+      theme.secondary,
+    ],
+
+    // Yellow / orange accents
+    [
+      /#f59e0b/gi,
+      theme.secondary,
+    ],
+    [
+      /#facc15/gi,
+      theme.secondary,
+    ],
+    [
+      /#fbbf24/gi,
+      theme.secondary,
+    ],
+
+    // Pale accent text
+    [
+      /#bae6fd/gi,
+      theme.soft,
+    ],
+    [
+      /#e0f2fe/gi,
+      theme.soft,
+    ],
+    [
+      /#ccfbf1/gi,
+      theme.soft,
+    ],
+    [
+      /#bbf7d0/gi,
+      theme.soft,
+    ],
+    [
+      /#d1fae5/gi,
+      theme.soft,
+    ],
+    [
+      /#fde68a/gi,
+      theme.soft,
+    ],
+    [
+      /#fef3c7/gi,
+      theme.soft,
+    ],
+  ];
+
+  for (
+    const [
+      pattern,
+      replacement,
+    ] of replacements
+  ) {
+    themedSvg =
+      themedSvg.replace(
+        pattern,
+        replacement
+      );
+  }
+
+  return themedSvg;
+};
+
+// =====================================================
 // RESPONSIVE SVG TEXT FITTING
 // =====================================================
 
@@ -3074,55 +3348,1128 @@ ${featureSvg}
 `;
 };
 
-const getPosterOverlaySvg = ({ post }) => {
-  const template =
-    post.content?.layoutTemplate ||
-    "templateA";
+// =====================================================
+// FREE-FORM AI-DIRECTED POSTER OVERLAY
+// =====================================================
 
-  if (template === "templateB") {
-    return createTemplateBOverlaySvg({
-      post,
-    });
+const clampPosterNumber = (
+  value,
+  min,
+  max,
+  fallback
+) => {
+  const number =
+    Number(value);
+
+  if (!Number.isFinite(number)) {
+    return fallback;
   }
 
-  if (template === "templateC") {
-    return createTemplateCOverlaySvg({
-      post,
-    });
+  return Math.min(
+    max,
+    Math.max(min, number)
+  );
+};
+
+
+const normalizePosterAlignment = (
+  value = "left"
+) => {
+  const alignment =
+    String(value).toLowerCase();
+
+  if (
+    alignment === "center" ||
+    alignment === "right"
+  ) {
+    return alignment;
   }
 
-  if (template === "templateD") {
-    return createTemplateDOverlaySvg({
-      post,
-    });
+  return "left";
+};
+
+// =====================================================
+// FREE-FORM AI PLACEMENT
+// CTS PROFESSIONAL DESIGN ENGINE
+//
+// AI DECIDES WHERE.
+// BACKEND DECIDES HOW.
+// =====================================================
+
+const createDynamicPosterOverlaySvg = ({
+  post,
+  layoutPlan = {},
+}) => {
+  const content =
+    post.content || {};
+
+  const theme =
+    resolvePosterTheme(post);
+
+  // =====================================================
+  // 1. AI-SUPPLIED POSITION
+  // =====================================================
+
+  const rawRegion =
+    layoutPlan.contentRegion ||
+    {};
+
+  const regionX =
+    clampPosterNumber(
+      rawRegion.x,
+      45,
+      760,
+      60
+    );
+
+  const regionY =
+    clampPosterNumber(
+      rawRegion.y,
+      45,
+      760,
+      70
+    );
+
+  const availableRegionWidth =
+  Math.max(
+    320,
+    1035 - regionX
+  );
+
+// Prevent a headline from stretching
+// across the entire photograph.
+const maxRegionWidth =
+  Math.min(
+    520,
+    availableRegionWidth
+  );
+
+  const maxRegionHeight =
+    Math.max(
+      320,
+      1035 - regionY
+    );
+
+  const regionWidth =
+    clampPosterNumber(
+      rawRegion.width,
+      340,
+      maxRegionWidth,
+      Math.min(
+        480,
+        maxRegionWidth
+      )
+    );
+
+  const regionHeight =
+    clampPosterNumber(
+      rawRegion.height,
+      360,
+      maxRegionHeight,
+      Math.min(
+        820,
+        maxRegionHeight
+      )
+    );
+
+  const alignment =
+    normalizePosterAlignment(
+      layoutPlan.alignment
+    );
+
+  // =====================================================
+  // 2. INTERNAL SPACING
+  // =====================================================
+
+  const padding =
+    26;
+
+  const usableWidth =
+    Math.max(
+      260,
+      regionWidth -
+        padding * 2
+    );
+
+  let textX;
+
+  let textAnchor;
+
+  if (
+    alignment === "center"
+  ) {
+    textX =
+      regionX +
+      regionWidth / 2;
+
+    textAnchor =
+      "middle";
+  } else if (
+    alignment === "right"
+  ) {
+    textX =
+      regionX +
+      regionWidth -
+      padding;
+
+    textAnchor =
+      "end";
+  } else {
+    textX =
+      regionX +
+      padding;
+
+    textAnchor =
+      "start";
   }
 
-  if (template === "templateE") {
-    return createTemplateEOverlaySvg({
-      post,
-    });
+  // =====================================================
+  // 3. CTS DESIGN SYSTEM
+  //
+  // AI DOES NOT CONTROL THESE.
+  // =====================================================
+
+  const mainTextColor =
+    "#ffffff";
+
+  const secondaryTextColor =
+    "#f1f5f9";
+
+  const accentColor =
+    theme.primary;
+
+  const categoryColor =
+    theme.tertiary;
+
+  // Starting sizes only.
+  // fitTextBlock() may reduce them
+  // when required.
+
+  const categoryFontSize =
+    18;
+
+  const businessFontSize =
+    31;
+
+  const headlineFontSize =
+    72;
+
+  const subheadingFontSize =
+    27;
+
+  const bodyFontSize =
+    25;
+
+  const featureFontSize =
+    23;
+
+  const locationFontSize =
+    19;
+
+  // =====================================================
+  // 4. AI MAY CONTROL CONTENT DENSITY
+  // =====================================================
+
+  const showCategory =
+    layoutPlan.showCategory !==
+    false;
+
+  const showSubheading =
+    layoutPlan.showSubheading !==
+    false;
+
+  const showPosterText =
+    layoutPlan.showPosterText !==
+    false;
+
+  const showFeatures =
+    layoutPlan.showFeatures !==
+    false;
+
+  const maxFeaturePoints =
+    Math.round(
+      clampPosterNumber(
+        layoutPlan.maxFeaturePoints,
+        0,
+        4,
+        4
+      )
+    );
+
+  // =====================================================
+  // 5. RESPONSIVE TEXT FITTING
+  // =====================================================
+
+  const categoryFit =
+    fitTextBlock(
+      getPosterCategoryLabel(
+        post
+      ),
+      {
+        maxWidth:
+          usableWidth,
+
+        maxLines:
+          1,
+
+        startFontSize:
+          categoryFontSize,
+
+        minFontSize:
+          13,
+
+        fontWeight:
+          900,
+      }
+    );
+
+  const businessNameFit =
+    fitTextBlock(
+      getPosterBusinessName(
+        post
+      ),
+      {
+        maxWidth:
+          usableWidth,
+
+        maxLines:
+          1,
+
+        startFontSize:
+          businessFontSize,
+
+        minFontSize:
+          19,
+
+        fontWeight:
+          900,
+      }
+    );
+
+  const headlineFit =
+    fitTextBlock(
+      content.headline ||
+        getPosterBusinessName(
+          post
+        ),
+      {
+        maxWidth:
+          usableWidth,
+
+        maxLines:
+          3,
+
+        startFontSize:
+          headlineFontSize,
+
+        minFontSize:
+          38,
+
+        fontWeight:
+          950,
+      }
+    );
+
+  const subheadingFit =
+    fitTextBlock(
+      content.posterSubheading ||
+        "",
+      {
+        maxWidth:
+          usableWidth,
+
+        maxLines:
+          2,
+
+        startFontSize:
+          subheadingFontSize,
+
+        minFontSize:
+          18,
+
+        fontWeight:
+          850,
+      }
+    );
+
+  const posterTextFit =
+    fitTextBlock(
+      content.posterText ||
+        "",
+      {
+        maxWidth:
+          usableWidth,
+
+        maxLines:
+          3,
+
+        startFontSize:
+          bodyFontSize,
+
+        minFontSize:
+          17,
+
+        fontWeight:
+          750,
+      }
+    );
+
+  const featurePoints =
+    Array.isArray(
+      content.featurePoints
+    )
+      ? content.featurePoints
+          .filter(Boolean)
+          .slice(
+            0,
+            maxFeaturePoints
+          )
+      : [];
+
+  // =====================================================
+  // 6. VERTICAL FLOW
+  // =====================================================
+
+  let cursorY =
+    regionY +
+    padding;
+
+  const regionBottom =
+    regionY +
+    regionHeight -
+    padding;
+
+  const renderTextLines = ({
+    fit,
+    fill,
+    weight,
+    lineHeightMultiplier = 1.18,
+    letterSpacing = 0,
+    extraBottom = 0,
+  }) => {
+    if (
+      !fit ||
+      !fit.lines ||
+      !fit.lines.length
+    ) {
+      return "";
+    }
+
+    const lineHeight =
+      Math.round(
+        fit.fontSize *
+          lineHeightMultiplier
+      );
+
+    const svg =
+      fit.lines
+        .map(
+          (
+            line,
+            index
+          ) => {
+            const baseline =
+              cursorY +
+              fit.fontSize +
+              index *
+                lineHeight;
+
+            return `
+              <text
+                x="${textX}"
+                y="${baseline}"
+                text-anchor="${textAnchor}"
+                font-family="Arial, Helvetica, sans-serif"
+                font-size="${fit.fontSize}"
+                font-weight="${weight}"
+                letter-spacing="${letterSpacing}"
+                fill="${fill}"
+                filter="url(#premiumTextShadow)"
+              >
+                ${escapeSvgText(
+                  line
+                )}
+              </text>
+            `;
+          }
+        )
+        .join("");
+
+    cursorY +=
+      fit.lines.length *
+        lineHeight +
+      extraBottom;
+
+    return svg;
+  };
+
+  let textSvg =
+    "";
+
+  // =====================================================
+  // 7. CATEGORY
+  // =====================================================
+
+  if (
+    showCategory &&
+    categoryFit.lines.length
+  ) {
+    textSvg +=
+      renderTextLines({
+        fit:
+          categoryFit,
+
+        fill:
+          categoryColor,
+
+        weight:
+          900,
+
+        lineHeightMultiplier:
+          1.03,
+
+        letterSpacing:
+          2.4,
+
+        extraBottom:
+          9,
+      });
   }
 
-  if (template === "templateF") {
-    return createTemplateFOverlaySvg({
-      post,
+  // =====================================================
+  // 8. BUSINESS NAME
+  // =====================================================
+
+  textSvg +=
+    renderTextLines({
+      fit:
+        businessNameFit,
+
+      fill:
+        mainTextColor,
+
+      weight:
+        900,
+
+      lineHeightMultiplier:
+        1.08,
+
+      extraBottom:
+        13,
     });
+
+  // =====================================================
+  // 9. ACCENT LINE
+  // =====================================================
+
+  const accentWidth =
+    Math.min(
+      145,
+      usableWidth * 0.34
+    );
+
+  let accentX =
+    textX;
+
+  if (
+    alignment === "center"
+  ) {
+    accentX =
+      textX -
+      accentWidth / 2;
+  } else if (
+    alignment === "right"
+  ) {
+    accentX =
+      textX -
+      accentWidth;
   }
 
-  if (template === "templateG") {
-    return createTemplateGOverlaySvg({
-      post,
-    });
+  textSvg += `
+    <rect
+      x="${accentX}"
+      y="${cursorY}"
+      width="${accentWidth}"
+      height="6"
+      rx="3"
+      fill="${accentColor}"
+    />
+  `;
+
+  cursorY +=
+    28;
+
+  // =====================================================
+  // 10. PREMIUM HEADLINE
+  //
+  // FINAL LINE GETS ACCENT COLOR.
+  // =====================================================
+
+  if (
+    headlineFit.lines.length
+  ) {
+    const headlineLineHeight =
+      Math.round(
+        headlineFit.fontSize *
+          1.06
+      );
+
+    const lastHeadlineIndex =
+      headlineFit.lines.length -
+      1;
+
+    textSvg +=
+      headlineFit.lines
+        .map(
+          (
+            line,
+            index
+          ) => {
+            const baseline =
+              cursorY +
+              headlineFit.fontSize +
+              index *
+                headlineLineHeight;
+
+            const fill =
+              index ===
+              lastHeadlineIndex
+                ? accentColor
+                : mainTextColor;
+
+            return `
+              <text
+                x="${textX}"
+                y="${baseline}"
+                text-anchor="${textAnchor}"
+                font-family="Arial, Helvetica, sans-serif"
+                font-size="${headlineFit.fontSize}"
+                font-weight="950"
+                letter-spacing="-1.5"
+                fill="${fill}"
+                filter="url(#premiumTextShadow)"
+              >
+                ${escapeSvgText(
+                  line
+                )}
+              </text>
+            `;
+          }
+        )
+        .join("");
+
+    cursorY +=
+      headlineFit.lines.length *
+        headlineLineHeight +
+      18;
   }
 
-  if (template === "templateH") {
-    return createTemplateHOverlaySvg({
-      post,
-    });
+  // =====================================================
+  // 11. SUBHEADING
+  // =====================================================
+
+  if (
+    showSubheading &&
+    subheadingFit.lines.length &&
+    cursorY <
+      regionBottom - 60
+  ) {
+    textSvg +=
+      renderTextLines({
+        fit:
+          subheadingFit,
+
+        fill:
+          mainTextColor,
+
+        weight:
+          850,
+
+        lineHeightMultiplier:
+          1.12,
+
+        extraBottom:
+          15,
+      });
   }
 
-  return createAiPosterOverlaySvg({
+  // =====================================================
+  // 12. SUPPORTING TEXT
+  // =====================================================
+
+  if (
+    showPosterText &&
+    posterTextFit.lines.length &&
+    cursorY <
+      regionBottom - 80
+  ) {
+    textSvg += `
+      <rect
+        x="${accentX}"
+        y="${cursorY}"
+        width="${Math.min(
+          72,
+          accentWidth
+        )}"
+        height="4"
+        rx="2"
+        fill="${accentColor}"
+        opacity="0.95"
+      />
+    `;
+
+    cursorY +=
+      18;
+
+    textSvg +=
+      renderTextLines({
+        fit:
+          posterTextFit,
+
+        fill:
+          secondaryTextColor,
+
+        weight:
+          750,
+
+        lineHeightMultiplier:
+          1.20,
+
+        extraBottom:
+          18,
+      });
+  }
+
+  // =====================================================
+  // 13. FEATURES
+  // =====================================================
+
+  if (
+    showFeatures &&
+    featurePoints.length
+  ) {
+    for (
+      const featurePoint
+      of featurePoints
+    ) {
+      if (
+        cursorY >
+        regionBottom - 40
+      ) {
+        break;
+      }
+
+      const featureFit =
+        fitTextBlock(
+          featurePoint,
+          {
+            maxWidth:
+              alignment === "left"
+                ? Math.max(
+                    180,
+                    usableWidth -
+                      36
+                  )
+                : usableWidth,
+
+            maxLines:
+              1,
+
+            startFontSize:
+              featureFontSize,
+
+            minFontSize:
+              15,
+
+            fontWeight:
+              800,
+          }
+        );
+
+      const featureLine =
+        featureFit.lines[0] ||
+        featurePoint;
+
+      const featureY =
+        cursorY +
+        featureFit.fontSize;
+
+      if (
+        alignment === "left"
+      ) {
+        textSvg += `
+          <circle
+            cx="${textX + 9}"
+            cy="${featureY - 7}"
+            r="9"
+            fill="${accentColor}"
+          />
+
+          <path
+            d="
+              M${textX + 4}
+              ${featureY - 7}
+
+              L${textX + 8}
+              ${featureY - 3}
+
+              L${textX + 15}
+              ${featureY - 12}
+            "
+            fill="none"
+            stroke="#ffffff"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+          <text
+            x="${textX + 30}"
+            y="${featureY}"
+            text-anchor="start"
+            font-family="Arial, Helvetica, sans-serif"
+            font-size="${featureFit.fontSize}"
+            font-weight="800"
+            fill="#ffffff"
+            filter="url(#premiumTextShadow)"
+          >
+            ${escapeSvgText(
+              featureLine
+            )}
+          </text>
+        `;
+
+        cursorY +=
+          Math.round(
+            featureFit.fontSize *
+              1.40
+          );
+      } else {
+        textSvg +=
+          renderTextLines({
+            fit:
+              featureFit,
+
+            fill:
+              mainTextColor,
+
+            weight:
+              800,
+
+            lineHeightMultiplier:
+              1.12,
+
+            extraBottom:
+              8,
+          });
+      }
+    }
+  }
+
+  // =====================================================
+  // 14. READABILITY GRADIENT
+  //
+  // THIS IS NOT A GREY BOX.
+  // IT IS A SEAMLESS SIDE GRADIENT LIKE
+  // A PREMIUM COMMERCIAL POSTER.
+  // =====================================================
+
+  let backdropSvg =
+    "";
+
+  if (
+    alignment === "right"
+  ) {
+    const gradientStartX =
+      Math.max(
+        0,
+        regionX - 180
+      );
+
+    const gradientWidth =
+      1080 -
+      gradientStartX;
+
+    backdropSvg = `
+      <rect
+        x="${gradientStartX}"
+        y="0"
+        width="${gradientWidth}"
+        height="1080"
+        fill="url(#rightReadability)"
+      />
+    `;
+  } else if (
+    alignment === "center"
+  ) {
+    backdropSvg = `
+      <rect
+        x="${Math.max(
+          25,
+          regionX - 30
+        )}"
+        y="${Math.max(
+          25,
+          regionY - 30
+        )}"
+        width="${Math.min(
+          1030,
+          regionWidth + 60
+        )}"
+        height="${Math.min(
+          1030,
+          regionHeight + 60
+        )}"
+        rx="34"
+        fill="#020817"
+        opacity="0.58"
+      />
+    `;
+  } else {
+    const gradientWidth =
+      Math.min(
+        1080,
+        regionX +
+          regionWidth +
+          150
+      );
+
+    backdropSvg = `
+      <rect
+        x="0"
+        y="0"
+        width="${gradientWidth}"
+        height="1080"
+        fill="url(#leftReadability)"
+      />
+    `;
+  }
+
+  // =====================================================
+  // 15. LOCATION
+  // =====================================================
+
+  const locationPlan =
+    layoutPlan.location ||
+    {};
+
+  const locationX =
+    clampPosterNumber(
+      locationPlan.x,
+      50,
+      950,
+      regionX
+    );
+
+  const locationY =
+    clampPosterNumber(
+      locationPlan.y,
+      60,
+      1020,
+      990
+    );
+
+  const maxLocationWidth =
+    Math.max(
+      120,
+      1030 - locationX
+    );
+
+  const locationWidth =
+    clampPosterNumber(
+      locationPlan.width,
+      150,
+      maxLocationWidth,
+      Math.min(
+        400,
+        maxLocationWidth
+      )
+    );
+
+  const locationAlign =
+    normalizePosterAlignment(
+      locationPlan.align
+    );
+
+  let locationTextX =
+    locationX;
+
+  let locationAnchor =
+    "start";
+
+  if (
+    locationAlign === "center"
+  ) {
+    locationTextX =
+      locationX +
+      locationWidth / 2;
+
+    locationAnchor =
+      "middle";
+  } else if (
+    locationAlign === "right"
+  ) {
+    locationTextX =
+      locationX +
+      locationWidth;
+
+    locationAnchor =
+      "end";
+  }
+
+  const locationFit =
+    fitTextBlock(
+      getPosterLocation(
+        post
+      ),
+      {
+        maxWidth:
+          locationWidth,
+
+        maxLines:
+          1,
+
+        startFontSize:
+          locationFontSize,
+
+        minFontSize:
+          15,
+
+        fontWeight:
+          800,
+      }
+    );
+
+  const locationSvg =
+    locationFit.lines.length
+      ? `
+        <text
+          x="${locationTextX}"
+          y="${locationY}"
+          text-anchor="${locationAnchor}"
+          font-family="Arial, Helvetica, sans-serif"
+          font-size="${locationFit.fontSize}"
+          font-weight="800"
+          fill="#ffffff"
+          filter="url(#premiumTextShadow)"
+        >
+          ${escapeSvgText(
+            locationFit.lines[0]
+          )}
+        </text>
+      `
+      : "";
+
+  // =====================================================
+  // 16. FINAL SVG
+  // =====================================================
+
+  return `
+    <svg
+      width="1080"
+      height="1080"
+      viewBox="0 0 1080 1080"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+
+        <linearGradient
+          id="leftReadability"
+          x1="0%"
+          y1="0%"
+          x2="100%"
+          y2="0%"
+        >
+          <stop
+            offset="0%"
+            stop-color="#020817"
+            stop-opacity="0.94"
+          />
+
+          <stop
+            offset="42%"
+            stop-color="#061326"
+            stop-opacity="0.78"
+          />
+
+          <stop
+            offset="72%"
+            stop-color="#061326"
+            stop-opacity="0.34"
+          />
+
+          <stop
+            offset="100%"
+            stop-color="#061326"
+            stop-opacity="0"
+          />
+        </linearGradient>
+
+
+        <linearGradient
+          id="rightReadability"
+          x1="100%"
+          y1="0%"
+          x2="0%"
+          y2="0%"
+        >
+          <stop
+            offset="0%"
+            stop-color="#020817"
+            stop-opacity="0.94"
+          />
+
+          <stop
+            offset="42%"
+            stop-color="#061326"
+            stop-opacity="0.78"
+          />
+
+          <stop
+            offset="72%"
+            stop-color="#061326"
+            stop-opacity="0.34"
+          />
+
+          <stop
+            offset="100%"
+            stop-color="#061326"
+            stop-opacity="0"
+          />
+        </linearGradient>
+
+
+        <filter
+          id="premiumTextShadow"
+        >
+          <feDropShadow
+            dx="0"
+            dy="3"
+            stdDeviation="5"
+            flood-color="#000000"
+            flood-opacity="0.68"
+          />
+        </filter>
+
+      </defs>
+
+      ${backdropSvg}
+
+      ${textSvg}
+
+      ${locationSvg}
+
+    </svg>
+  `;
+};
+
+const getPosterOverlaySvg = ({
+  post,
+  layoutPlan = {},
+}) => {
+  return createDynamicPosterOverlaySvg({
     post,
+    layoutPlan,
   });
 };
 

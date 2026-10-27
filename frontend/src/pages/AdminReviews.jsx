@@ -23,7 +23,12 @@ const AdminReviews = () => {
     const [syncing, setSyncing] = useState(false);
     const [syncingAll, setSyncingAll] = useState(false);
 
-    const [actionLoading, setActionLoading] = useState({});
+const [
+    replyingAllEligible,
+    setReplyingAllEligible,
+] = useState(false);
+
+const [actionLoading, setActionLoading] = useState({});
 
     const [message, setMessage] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
@@ -207,6 +212,123 @@ const AdminReviews = () => {
         }
     };
 
+    const replyAllEligibleReviews =
+    async () => {
+        if (
+            !selectedClientId
+        ) {
+            showError(
+                "Please select a business first"
+            );
+
+            return;
+        }
+
+        const selectedBusiness =
+            clients.find(
+                (client) =>
+                    client.clientId ===
+                    selectedClientId
+            );
+
+        const businessName =
+            selectedBusiness
+                ?.googleBusinessTitle ||
+            selectedBusiness
+                ?.businessName ||
+            selectedClientId;
+
+        const confirmed =
+            window.confirm(
+                `Reply to all eligible reviews for ${businessName}?\n\nThis will:\n• Sync the latest Google reviews\n• Generate AI replies\n• Automatically approve them\n• Post them directly to Google\n\n1-star and 2-star reviews still inside the 30-day hold period will be skipped.`
+            );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            setReplyingAllEligible(
+                true
+            );
+
+            setMessage("");
+            setErrorMessage("");
+
+            const res =
+                await api.post(
+                    `/admin/review-automation/run-client/${selectedClientId}`
+                );
+
+            const eligibleCount =
+                Number(
+                    res.data
+                        .eligibleCount ||
+                    0
+                );
+
+            const generatedCount =
+                Number(
+                    res.data
+                        .generatedCount ||
+                    0
+                );
+
+            const retriedCount =
+                Number(
+                    res.data
+                        .retriedCount ||
+                    0
+                );
+
+            const postedCount =
+                Number(
+                    res.data
+                        .postedCount ||
+                    0
+                );
+
+            const skippedCount =
+                Number(
+                    res.data
+                        .skippedCount ||
+                    0
+                );
+
+            const failedCount =
+                Number(
+                    res.data
+                        .failedCount ||
+                    0
+                );
+
+            showSuccess(
+                `Review reply completed for ${businessName}. ${eligibleCount} eligible, ${generatedCount} generated, ${retriedCount} retried, ${postedCount} posted, ${skippedCount} skipped${failedCount > 0
+                    ? `, ${failedCount} failed`
+                    : ""
+                }.`
+            );
+
+            await loadReviews(1);
+        } catch (error) {
+            console.error(
+                "MANUAL REVIEW REPLY ERROR:",
+                error.response?.data ||
+                error
+            );
+
+            showError(
+                error.response?.data
+                    ?.message ||
+                "Failed to reply to eligible reviews"
+            );
+        } finally {
+            setReplyingAllEligible(
+                false
+            );
+        }
+    };
+
     const generateReply = async (review) => {
         try {
             setReviewLoading(review._id, "generate");
@@ -380,20 +502,20 @@ const AdminReviews = () => {
         reviews.length - pageRepliedCount;
 
     const formatReviewDate = (dateValue) => {
-  if (!dateValue) return "Date unavailable";
+        if (!dateValue) return "Date unavailable";
 
-  const date = new Date(dateValue);
+        const date = new Date(dateValue);
 
-  if (Number.isNaN(date.getTime())) {
-    return "Date unavailable";
-  }
+        if (Number.isNaN(date.getTime())) {
+            return "Date unavailable";
+        }
 
-  return date.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
+        return date.toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+        });
+    };
 
     const renderStars = (rating = 0) => {
         return (
@@ -418,30 +540,52 @@ const AdminReviews = () => {
                 </div>
 
                 <div className="review-header-actions">
-                    <button
-                        className="review-secondary-btn"
-                        onClick={syncAllReviews}
-                        disabled={syncingAll || syncing}
-                    >
-                        {syncingAll
-                            ? "Syncing All..."
-                            : "Sync All Businesses"}
-                    </button>
+    <button
+        className="review-secondary-btn"
+        onClick={syncAllReviews}
+        disabled={
+            syncingAll ||
+            syncing ||
+            replyingAllEligible
+        }
+    >
+        {syncingAll
+            ? "Syncing All..."
+            : "Sync All Businesses"}
+    </button>
 
-                    <button
-                        className="review-primary-btn"
-                        onClick={syncReviews}
-                        disabled={
-                            !selectedClientId ||
-                            syncing ||
-                            syncingAll
-                        }
-                    >
-                        {syncing
-                            ? "Syncing..."
-                            : "Sync Selected Business"}
-                    </button>
-                </div>
+    <button
+        className="review-secondary-btn"
+        onClick={syncReviews}
+        disabled={
+            !selectedClientId ||
+            syncing ||
+            syncingAll ||
+            replyingAllEligible
+        }
+    >
+        {syncing
+            ? "Syncing..."
+            : "Sync Selected Business"}
+    </button>
+
+    <button
+        className="review-primary-btn"
+        onClick={
+            replyAllEligibleReviews
+        }
+        disabled={
+            !selectedClientId ||
+            syncing ||
+            syncingAll ||
+            replyingAllEligible
+        }
+    >
+        {replyingAllEligible
+            ? "Replying..."
+            : "Reply All Eligible Reviews"}
+    </button>
+</div>
             </div>
 
             {message && (
@@ -466,7 +610,10 @@ const AdminReviews = () => {
                             setSelectedClientId(e.target.value);
                             setFilter("all");
                         }}
-                        disabled={loadingClients}
+                        disabled={
+    loadingClients ||
+    replyingAllEligible
+}
                     >
                         {clients.length === 0 && (
                             <option value="">
@@ -657,19 +804,19 @@ const AdminReviews = () => {
                                             </h3>
 
                                             <div className="review-rating-date">
-  <div>
-    {renderStars(
-      review.ratingNumber || 0
-    )}
-  </div>
+                                                <div>
+                                                    {renderStars(
+                                                        review.ratingNumber || 0
+                                                    )}
+                                                </div>
 
-  <div className="review-date">
-    Reviewed on{" "}
-    {formatReviewDate(
-      review.reviewCreateTime
-    )}
-  </div>
-</div>
+                                                <div className="review-date">
+                                                    Reviewed on{" "}
+                                                    {formatReviewDate(
+                                                        review.reviewCreateTime
+                                                    )}
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
 

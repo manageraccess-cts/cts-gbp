@@ -46,6 +46,11 @@ const AdminSyncCenter = () => {
     setHistoryLoading,
   ] = useState(false);
 
+  const [
+    detailLoadingId,
+    setDetailLoadingId,
+  ] = useState(null);
+
   /* =========================================================
      LOAD HISTORY
   ========================================================= */
@@ -57,6 +62,7 @@ const AdminSyncCenter = () => {
   const loadHistory = async () => {
     try {
       setHistoryLoading(true);
+      setMessage("");
 
       const res =
         await api.get(
@@ -70,12 +76,51 @@ const AdminSyncCenter = () => {
       setMessage(
         error.response?.data
           ?.message ||
-          "Failed to load sync history"
+        "Failed to load sync history"
       );
     } finally {
       setHistoryLoading(false);
     }
   };
+
+  const openHistoryDetails =
+    async (
+      logId
+    ) => {
+      try {
+        setDetailLoadingId(
+          logId
+        );
+
+        setMessage("");
+
+        const res =
+          await api.get(
+            `/admin/sync-history/${logId}`
+          );
+
+        setSelectedLog(
+          res.data.log ||
+          null
+        );
+      } catch (error) {
+        console.error(
+          "LOAD SYNC DETAILS ERROR:",
+          error.response?.data ||
+          error
+        );
+
+        setMessage(
+          error.response?.data
+            ?.message ||
+          "Failed to load sync details"
+        );
+      } finally {
+        setDetailLoadingId(
+          null
+        );
+      }
+    };
 
   /* =========================================================
      SYNC ALL CLIENTS
@@ -109,7 +154,7 @@ const AdminSyncCenter = () => {
 
       setMessage(
         res.data.message ||
-          "Sync completed"
+        "Sync completed"
       );
 
       /*
@@ -122,7 +167,7 @@ const AdminSyncCenter = () => {
       setMessage(
         error.response?.data
           ?.message ||
-          "Sync failed"
+        "Sync failed"
       );
     } finally {
       setLoading(false);
@@ -205,7 +250,7 @@ const AdminSyncCenter = () => {
       new Date(
         Number(yearValue),
         Number(monthValue) -
-          1,
+        1,
         1
       );
 
@@ -516,107 +561,107 @@ const AdminSyncCenter = () => {
                 <tbody>
                   {(syncResult.results ||
                     []).map(
-                    (
-                      item,
-                      index
-                    ) => (
-                      <tr
-                        key={
-                          item.clientId ||
-                          index
-                        }
-                      >
-                        <td>
-                          {item.success ? (
-                            <span className="status-success">
-                              Success
-                            </span>
-                          ) : (
-                            <span className="status-danger">
-                              Failed
-                            </span>
-                          )}
-                        </td>
+                      (
+                        item,
+                        index
+                      ) => (
+                        <tr
+                          key={
+                            item.clientId ||
+                            index
+                          }
+                        >
+                          <td>
+                            {item.success ? (
+                              <span className="status-success">
+                                Success
+                              </span>
+                            ) : (
+                              <span className="status-danger">
+                                Failed
+                              </span>
+                            )}
+                          </td>
 
-                        <td>
-                          {item.clientId ||
-                            "-"}
-                        </td>
+                          <td>
+                            {item.clientId ||
+                              "-"}
+                          </td>
 
-                        <td>
-                          {item.businessName ||
-                            "-"}
-                        </td>
+                          <td>
+                            {item.businessName ||
+                              "-"}
+                          </td>
 
-                        <td>
-                          {item.googleLocationId ||
-                            "-"}
-                        </td>
+                          <td>
+                            {item.googleLocationId ||
+                              "-"}
+                          </td>
 
-                        <td>
-                          {item
-                            .performanceResult
-                            ?.savedDays ||
-                            "-"}
-                        </td>
+                          <td>
+                            {item
+                              .performanceResult
+                              ?.savedDays ||
+                              "-"}
+                          </td>
 
-                        <td>
-                          {item
-                            .keywordResult
-                            ?.success ===
-                          true ? (
-                            <span className="sync-text-success">
-                              Synced
-                            </span>
-                          ) : item
+                          <td>
+                            {item
                               .keywordResult
                               ?.success ===
-                            false ? (
-                            <span className="sync-text-danger">
-                              Failed
-                            </span>
-                          ) : (
-                            "-"
-                          )}
-                        </td>
+                              true ? (
+                              <span className="sync-text-success">
+                                Synced
+                              </span>
+                            ) : item
+                              .keywordResult
+                              ?.success ===
+                              false ? (
+                              <span className="sync-text-danger">
+                                Failed
+                              </span>
+                            ) : (
+                              "-"
+                            )}
+                          </td>
 
-                        <td>
-                          {typeof item.error ===
-                          "string"
-                            ? item.error
-                            : item.error
-                              ? JSON.stringify(
+                          <td>
+                            {typeof item.error ===
+                              "string"
+                              ? item.error
+                              : item.error
+                                ? JSON.stringify(
                                   item.error
                                 )
-                              : item
-                                    .keywordResult
-                                    ?.error
-                                ? JSON.stringify(
+                                : item
+                                  .keywordResult
+                                  ?.error
+                                  ? JSON.stringify(
                                     item
                                       .keywordResult
                                       .error
                                   )
-                                : "-"}
-                        </td>
-                      </tr>
-                    )
-                  )}
+                                  : "-"}
+                          </td>
+                        </tr>
+                      )
+                    )}
 
                   {(!syncResult.results ||
                     syncResult
                       .results
                       .length ===
-                      0) && (
-                    <tr>
-                      <td
-                        colSpan="7"
-                        className="sync-empty-row"
-                      >
-                        No sync result
-                        found.
-                      </td>
-                    </tr>
-                  )}
+                    0) && (
+                      <tr>
+                        <td
+                          colSpan="7"
+                          className="sync-empty-row"
+                        >
+                          No sync result
+                          found.
+                        </td>
+                      </tr>
+                    )}
                 </tbody>
               </table>
             </div>
@@ -710,7 +755,7 @@ const AdminSyncCenter = () => {
 
             <tbody>
               {historyLoading &&
-              logs.length ===
+                logs.length ===
                 0 ? (
                 <tr>
                   <td
@@ -778,7 +823,7 @@ const AdminSyncCenter = () => {
 
                       <td>
                         {log.durationSeconds !=
-                        null
+                          null
                           ? `${log.durationSeconds}s`
                           : "-"}
                       </td>
@@ -793,12 +838,19 @@ const AdminSyncCenter = () => {
                           type="button"
                           className="mini-btn"
                           onClick={() =>
-                            setSelectedLog(
-                              log
+                            openHistoryDetails(
+                              log._id
                             )
                           }
+                          disabled={
+                            detailLoadingId ===
+                            log._id
+                          }
                         >
-                          View Details
+                          {detailLoadingId ===
+                            log._id
+                            ? "Loading..."
+                            : "View Details"}
                         </button>
                       </td>
                     </tr>
@@ -808,7 +860,7 @@ const AdminSyncCenter = () => {
 
               {!historyLoading &&
                 logs.length ===
-                  0 && (
+                0 && (
                   <tr>
                     <td
                       colSpan="10"
@@ -916,11 +968,11 @@ const AdminSyncCenter = () => {
                 Sync Error:
               </b>{" "}
               {typeof selectedLog.error ===
-              "string"
+                "string"
                 ? selectedLog.error
                 : JSON.stringify(
-                    selectedLog.error
-                  )}
+                  selectedLog.error
+                )}
             </div>
           )}
 
@@ -977,107 +1029,107 @@ const AdminSyncCenter = () => {
               <tbody>
                 {(selectedLog.results ||
                   []).map(
-                  (
-                    item,
-                    index
-                  ) => (
-                    <tr
-                      key={
-                        item.clientId ||
-                        index
-                      }
-                    >
-                      <td>
-                        {item.success ? (
-                          <span className="status-success">
-                            Success
-                          </span>
-                        ) : (
-                          <span className="status-danger">
-                            Failed
-                          </span>
-                        )}
-                      </td>
+                    (
+                      item,
+                      index
+                    ) => (
+                      <tr
+                        key={
+                          item.clientId ||
+                          index
+                        }
+                      >
+                        <td>
+                          {item.success ? (
+                            <span className="status-success">
+                              Success
+                            </span>
+                          ) : (
+                            <span className="status-danger">
+                              Failed
+                            </span>
+                          )}
+                        </td>
 
-                      <td>
-                        {item.clientId ||
-                          "-"}
-                      </td>
+                        <td>
+                          {item.clientId ||
+                            "-"}
+                        </td>
 
-                      <td>
-                        {item.businessName ||
-                          "-"}
-                      </td>
+                        <td>
+                          {item.businessName ||
+                            "-"}
+                        </td>
 
-                      <td>
-                        {item.googleLocationId ||
-                          "-"}
-                      </td>
+                        <td>
+                          {item.googleLocationId ||
+                            "-"}
+                        </td>
 
-                      <td>
-                        {item
-                          .performanceResult
-                          ?.savedDays ||
-                          "-"}
-                      </td>
+                        <td>
+                          {item
+                            .performanceResult
+                            ?.savedDays ||
+                            "-"}
+                        </td>
 
-                      <td>
-                        {item
-                          .keywordResult
-                          ?.success ===
-                        true ? (
-                          <span className="sync-text-success">
-                            Synced
-                          </span>
-                        ) : item
+                        <td>
+                          {item
                             .keywordResult
                             ?.success ===
-                          false ? (
-                          <span className="sync-text-danger">
-                            Failed
-                          </span>
-                        ) : (
-                          "-"
-                        )}
-                      </td>
+                            true ? (
+                            <span className="sync-text-success">
+                              Synced
+                            </span>
+                          ) : item
+                            .keywordResult
+                            ?.success ===
+                            false ? (
+                            <span className="sync-text-danger">
+                              Failed
+                            </span>
+                          ) : (
+                            "-"
+                          )}
+                        </td>
 
-                      <td>
-                        {typeof item.error ===
-                        "string"
-                          ? item.error
-                          : item.error
-                            ? JSON.stringify(
+                        <td>
+                          {typeof item.error ===
+                            "string"
+                            ? item.error
+                            : item.error
+                              ? JSON.stringify(
                                 item.error
                               )
-                            : item
-                                  .keywordResult
-                                  ?.error
-                              ? JSON.stringify(
+                              : item
+                                .keywordResult
+                                ?.error
+                                ? JSON.stringify(
                                   item
                                     .keywordResult
                                     .error
                                 )
-                              : "-"}
-                      </td>
-                    </tr>
-                  )
-                )}
+                                : "-"}
+                        </td>
+                      </tr>
+                    )
+                  )}
 
                 {(!selectedLog.results ||
                   selectedLog
                     .results
                     .length ===
-                    0) && (
-                  <tr>
-                    <td
-                      colSpan="7"
-                      className="sync-empty-row"
-                    >
-                      No client-wise
-                      result found.
-                    </td>
-                  </tr>
-                )}
+                  0) && (
+                    <tr>
+                      <td
+                        colSpan="7"
+                        className="sync-empty-row"
+                      >
+                        No client-wise
+                        result found.
+                      </td>
+                    </tr>
+                  )}
               </tbody>
             </table>
           </div>
