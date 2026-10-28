@@ -23,6 +23,7 @@ import AdminSyncCenter from "./pages/AdminSyncCenter";
 import AdminAiPostingCenter from "./pages/AdminAiPostingCenter";
 import AdminReviews from "./pages/AdminReviews";
 import AdminReviewHistory from "./pages/AdminReviewHistory";
+import AdminPosterHistory from "./pages/AdminPosterHistory";
 
 /* =========================================================
    CLIENT LAYOUT
@@ -233,6 +234,21 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+      {/* =====================================================
+    POSTER HISTORY
+====================================================== */}
+
+<Route
+  path="/admin/poster-history"
+  element={
+    <ProtectedRoute allowedRole="admin">
+      <AdminLayout>
+        <AdminPosterHistory />
+      </AdminLayout>
+    </ProtectedRoute>
+  }
+/>
 
       {/* =====================================================
           REVIEW MANAGEMENT

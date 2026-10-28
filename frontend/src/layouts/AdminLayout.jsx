@@ -159,6 +159,11 @@ const AdminLayout = ({ children }) => {
       icon: "ai",
     },
     {
+  label: "Poster History",
+  path: "/admin/poster-history",
+  icon: "history",
+},
+    {
       label: "Review Management",
       path: "/admin/reviews",
       icon: "reviews",
