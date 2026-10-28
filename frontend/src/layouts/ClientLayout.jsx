@@ -9,7 +9,9 @@ import "../css/clientLayout.css";
 
 const getUser = () => {
   try {
-    const user = localStorage.getItem("user");
+    const user = sessionStorage.getItem(
+      "user"
+    );
     return user ? JSON.parse(user) : null;
   } catch {
     return null;
@@ -268,8 +270,21 @@ const ClientLayout = ({ children }) => {
   };
 
   const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    sessionStorage.removeItem(
+      "token"
+    );
+
+    sessionStorage.removeItem(
+      "user"
+    );
+
+    localStorage.removeItem(
+      "token"
+    );
+
+    localStorage.removeItem(
+      "user"
+    );
 
     navigate("/login");
   };
@@ -330,16 +345,16 @@ const ClientLayout = ({ children }) => {
           <ClientIcon type="menu" />
         </button>
 
-       <div className="client-mobile-brand">
-  <img
-    src="/images/locexa-logo.png"
-    alt="Locexa"
-  />
+        <div className="client-mobile-brand">
+          <img
+            src="/images/locexa-logo.png"
+            alt="Locexa"
+          />
 
-  <span>
-    Your Business Performance Portal
-  </span>
-</div>
+          <span>
+            Your Business Performance Portal
+          </span>
+        </div>
 
         <div className="client-mobile-user">
           {getInitials()}
@@ -397,17 +412,17 @@ const ClientLayout = ({ children }) => {
 
         {/* BRAND */}
 
-       <div className="client-sidebar-brand">
-  <img
-    className="client-sidebar-logo"
-    src="/images/locexa-logo.png"
-    alt="Locexa"
-  />
+        <div className="client-sidebar-brand">
+          <img
+            className="client-sidebar-logo"
+            src="/images/locexa-logo.png"
+            alt="Locexa"
+          />
 
-  <p className="client-sidebar-tagline">
-    Your Business Performance Portal
-  </p>
-</div>
+          <p className="client-sidebar-tagline">
+            Your Business Performance Portal
+          </p>
+        </div>
 
         {/* NAVIGATION */}
 

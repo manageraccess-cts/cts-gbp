@@ -38,12 +38,22 @@ const Login = () => {
         form
       );
 
-      localStorage.setItem(
+      // Remove old persistent authentication
+      localStorage.removeItem(
+        "token"
+      );
+
+      localStorage.removeItem(
+        "user"
+      );
+
+      // Store login only for this browser tab
+      sessionStorage.setItem(
         "token",
         res.data.token
       );
 
-      localStorage.setItem(
+      sessionStorage.setItem(
         "user",
         JSON.stringify(
           res.data.user
@@ -65,7 +75,7 @@ const Login = () => {
     } catch (error) {
       setMessage(
         error.response?.data?.message ||
-          "Login failed"
+        "Login failed"
       );
     } finally {
       setIsLoggingIn(false);
@@ -74,10 +84,6 @@ const Login = () => {
 
   return (
     <div className="public-login-page">
-
-      {/* =====================================================
-          VIDEO BACKGROUND
-      ====================================================== */}
 
       <div
         className="video-wallpaper"
@@ -99,11 +105,6 @@ const Login = () => {
         <div className="video-wallpaper-overlay" />
       </div>
 
-
-      {/* =====================================================
-          HEADER
-      ====================================================== */}
-
       <header className="public-header">
 
         {/* LOCEXA PORTAL BRAND */}
@@ -119,9 +120,6 @@ const Login = () => {
             A Product by Conquest Techno Solutions
           </span>
         </div>
-
-
-        {/* NAVIGATION */}
 
         <nav className="public-nav">
 
@@ -150,10 +148,6 @@ const Login = () => {
 
       <main>
 
-        {/* =====================================================
-            HERO
-        ====================================================== */}
-
         <section className="public-hero">
 
           <div className="hero-content">
@@ -172,9 +166,6 @@ const Login = () => {
               AI-powered weekly posts, review response support, and performance
               reporting.
             </p>
-
-
-            {/* HERO ACTIONS */}
 
             <div className="hero-actions">
 
@@ -195,9 +186,6 @@ const Login = () => {
               </a>
 
             </div>
-
-
-            {/* HERO STATS */}
 
             <div className="hero-stats">
 
@@ -225,11 +213,6 @@ const Login = () => {
             </div>
 
           </div>
-
-
-          {/* ===================================================
-              CLIENT LOGIN
-          ==================================================== */}
 
           <div
             className="hero-login-card"
@@ -322,11 +305,6 @@ const Login = () => {
           </div>
 
         </section>
-
-
-        {/* =====================================================
-            SERVICES
-        ====================================================== */}
 
         <section
           className="public-section"
@@ -464,11 +442,6 @@ const Login = () => {
 
         </section>
 
-
-        {/* =====================================================
-            BENEFITS
-        ====================================================== */}
-
         <section
           className="public-section feature-section"
           id="benefits"
@@ -548,11 +521,6 @@ const Login = () => {
           </div>
 
         </section>
-
-
-        {/* =====================================================
-            CONTACT
-        ====================================================== */}
 
         <section
           className="contact-section"

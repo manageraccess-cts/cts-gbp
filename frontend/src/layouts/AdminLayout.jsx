@@ -123,14 +123,35 @@ const AdminLayout = ({ children }) => {
     useState(false);
 
   const loggedUser = JSON.parse(
-    localStorage.getItem("user") || "{}"
+    sessionStorage.getItem(
+      "user"
+    ) || "{}"
   );
 
   const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    sessionStorage.removeItem(
+      "token"
+    );
 
-    navigate("/login");
+    sessionStorage.removeItem(
+      "user"
+    );
+
+    // Clean any old login data too
+    localStorage.removeItem(
+      "token"
+    );
+
+    localStorage.removeItem(
+      "user"
+    );
+
+    navigate(
+      "/login",
+      {
+        replace: true,
+      }
+    );
   };
 
   const closeMobileSidebar = () => {
@@ -159,20 +180,20 @@ const AdminLayout = ({ children }) => {
       icon: "ai",
     },
     {
-  label: "Poster History",
-  path: "/admin/poster-history",
-  icon: "history",
-},
+      label: "Poster History",
+      path: "/admin/poster-history",
+      icon: "history",
+    },
     {
       label: "Review Management",
       path: "/admin/reviews",
       icon: "reviews",
     },
     {
-  label: "Review History",
-  path: "/admin/review-history",
-  icon: "history",
-},
+      label: "Review History",
+      path: "/admin/review-history",
+      icon: "history",
+    },
     {
       label: "Sync Center",
       path: "/admin/sync-center",
@@ -209,11 +230,10 @@ const AdminLayout = ({ children }) => {
       ========================================== */}
 
       <aside
-        className={`admin-sidebar ${
-          mobileOpen
+        className={`admin-sidebar ${mobileOpen
             ? "admin-sidebar--open"
             : ""
-        }`}
+          }`}
       >
         {/* BRAND */}
 
@@ -245,10 +265,9 @@ const AdminLayout = ({ children }) => {
               to={item.path}
               onClick={closeMobileSidebar}
               className={({ isActive }) =>
-                `admin-sidebar-link ${
-                  isActive
-                    ? "admin-sidebar-link--active"
-                    : ""
+                `admin-sidebar-link ${isActive
+                  ? "admin-sidebar-link--active"
+                  : ""
                 }`
               }
             >

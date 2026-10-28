@@ -2,13 +2,20 @@ import axios from "axios";
 
 const api = axios.create({
   baseURL:
+    import.meta.env.VITE_API_BASE_URL ||
     "http://localhost:5000/api",
 });
+
+
+// =====================================================
+// REQUEST INTERCEPTOR
+// Attach JWT from current browser tab only
+// =====================================================
 
 api.interceptors.request.use(
   (config) => {
     const token =
-      localStorage.getItem(
+      sessionStorage.getItem(
         "token"
       );
 
@@ -18,8 +25,20 @@ api.interceptors.request.use(
     }
 
     return config;
+  },
+
+  (error) => {
+    return Promise.reject(
+      error
+    );
   }
 );
+
+
+// =====================================================
+// RESPONSE INTERCEPTOR
+// Remove invalid / expired session
+// =====================================================
 
 api.interceptors.response.use(
   (response) => response,
@@ -34,11 +53,24 @@ api.interceptors.response.use(
           error.config?.url || ""
         );
 
+      // Do not redirect while login itself is failing
       if (
         !requestUrl.includes(
           "/auth/login"
         )
       ) {
+
+        // Current tab session
+        sessionStorage.removeItem(
+          "token"
+        );
+
+        sessionStorage.removeItem(
+          "user"
+        );
+
+        // Clean old persistent login data
+        // left from previous localStorage system
         localStorage.removeItem(
           "token"
         );
@@ -51,8 +83,9 @@ api.interceptors.response.use(
           window.location.pathname !==
           "/login"
         ) {
-          window.location.href =
-            "/login";
+          window.location.replace(
+            "/login"
+          );
         }
       }
     }
@@ -62,5 +95,6 @@ api.interceptors.response.use(
     );
   }
 );
+
 
 export default api;
