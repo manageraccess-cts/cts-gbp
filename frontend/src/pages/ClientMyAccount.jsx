@@ -112,7 +112,7 @@ const AccountDetail = ({
 
 const ClientMyAccount = () => {
   const loggedUser = JSON.parse(
-    localStorage.getItem("user") || "{}"
+    sessionStorage.getItem("user")|| "{}"
   );
 
   const { client, message } =

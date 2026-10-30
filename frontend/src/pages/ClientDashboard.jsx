@@ -186,7 +186,7 @@ const ClientDashboard = () => {
   const { clientId: routeClientId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const loggedUser = JSON.parse(localStorage.getItem("user") || "{}");
+  const loggedUser = JSON.parse(sessionStorage.getItem("user") || "{}");
   const businesses = Array.isArray(loggedUser.businesses)
     ? loggedUser.businesses
     : [];

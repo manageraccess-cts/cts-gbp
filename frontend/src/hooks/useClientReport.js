@@ -5,7 +5,7 @@ import api from "../api/axiosInstance";
 const getLoggedUser = () => {
   try {
     return JSON.parse(
-      localStorage.getItem("user") || "{}"
+      sessionStorage.getItem("user") || "{}"
     );
   } catch {
     return {};

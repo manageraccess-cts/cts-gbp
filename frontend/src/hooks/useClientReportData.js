@@ -37,7 +37,7 @@ export const formatDate = (value) => {
 
 const useClientReportData = () => {
   const { clientId: routeClientId } = useParams();
-  const loggedUser = JSON.parse(localStorage.getItem("user") || "{}");
+  const loggedUser = JSON.parse(sessionStorage.getItem("user")|| "{}");
   const clientId = routeClientId || loggedUser.clientId;
 
   const [searchParams, setSearchParams] = useSearchParams();
