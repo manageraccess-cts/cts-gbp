@@ -3,678 +3,1473 @@ const PDFDocument =
 
 
 // =====================================================
-// GENERATE CLIENT GBP PDF REPORT
+// DESIGN
 // =====================================================
 
-const generateClientPdfReport = ({
-  res,
-  client,
-  dailyData,
-  summary,
-  topKeywords = [],
-  year,
-  month,
-}) => {
-  const doc =
-    new PDFDocument({
-      size: "A4",
-      margin: 45,
-    });
+const COLORS = {
+  primary: "#2454D8",
+  primaryDark: "#214784",
 
-  const safeBusinessName =
-    client.businessName
-      .replace(
-        /[^a-z0-9]/gi,
-        "-"
-      )
-      .toLowerCase();
+  text: "#0F172A",
+  muted: "#64748B",
 
-  res.setHeader(
-    "Content-Type",
-    "application/pdf"
-  );
+  border: "#DCE4EE",
 
-  res.setHeader(
-    "Content-Disposition",
-    `attachment; filename="${safeBusinessName}-${year}-${month}-gbp-report.pdf"`
-  );
-
-  doc.pipe(res);
+  surface: "#F8FAFC",
+  white: "#FFFFFF",
+};
 
 
-  // =====================================================
-  // HEADER
-  // =====================================================
+const PAGE_MARGIN =
+  44;
 
-  doc
-    .fontSize(22)
-    .text(
-      "Conquest Techno Solutions",
-      {
-        align: "center",
-      }
+
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+
+// =====================================================
+// HELPERS
+// =====================================================
+
+const formatNumber =
+  (value) =>
+    Number(
+      value || 0
+    ).toLocaleString(
+      "en-IN"
     );
 
-  doc
-    .fontSize(11)
-    .text(
-      "Your Digital Partner",
-      {
-        align: "center",
-      }
-    );
 
-  doc.moveDown(1.5);
+const formatDailyDate =
+  (value) => {
+    if (!value) {
+      return "-";
+    }
 
-  doc
-    .fontSize(17)
-    .text(
-      "Google Business Profile Performance Report",
-      {
-        align: "center",
-      }
-    );
+    const raw =
+      String(value);
 
-  doc.moveDown(1.5);
-
-
-  // =====================================================
-  // BUSINESS DETAILS
-  // =====================================================
-
-  doc
-    .fontSize(14)
-    .text(
-      "Business Details",
-      {
-        underline: true,
-      }
-    );
-
-  doc.moveDown(0.5);
-
-  doc
-    .fontSize(11)
-    .text(
-      `Business Name: ${client.businessName}`
-    );
-
-  doc.text(
-    `Client Name: ${client.clientName}`
-  );
-
-  doc.text(
-    `Client ID: ${client.clientId}`
-  );
-
-  doc.text(
-    `Category: ${client.businessCategory || "-"}`
-  );
-
-  doc.text(
-    `Location: ${client.businessLocation || "-"}`
-  );
-
-  doc.text(
-    `Google Business: ${client.googleBusinessTitle || "-"}`
-  );
-
-  doc.text(
-    `Report Month: ${month}-${year}`
-  );
-
-  doc.moveDown(1.3);
-
-
-  // =====================================================
-  // PERFORMANCE SUMMARY
-  // =====================================================
-
-  doc
-    .fontSize(14)
-    .text(
-      "Performance Summary",
-      {
-        underline: true,
-      }
-    );
-
-  doc.moveDown(0.5);
-
-  const startX =
-    doc.x;
-
-  const startY =
-    doc.y;
-
-  const cardWidth =
-    250;
-
-  const cardHeight =
-    52;
-
-  const gap =
-    12;
-
-
-  const drawMetricBox = (
-    label,
-    value,
-    x,
-    y
-  ) => {
-    doc
-      .roundedRect(
-        x,
-        y,
-        cardWidth,
-        cardHeight,
-        8
-      )
-      .strokeColor(
-        "#d1d5db"
-      )
-      .stroke();
-
-    doc
-      .fontSize(9)
-      .fillColor(
-        "#6b7280"
-      )
-      .text(
-        label,
-        x + 12,
-        y + 10,
-        {
-          width:
-            cardWidth - 24,
-        }
+    const match =
+      raw.match(
+        /^\d{4}-\d{2}-\d{2}/
       );
 
-    doc
-      .fontSize(18)
-      .fillColor(
-        "#1e40af"
-      )
-      .text(
-        String(value),
-        x + 12,
-        y + 26,
-        {
-          width:
-            cardWidth - 24,
-        }
-      );
+    if (match) {
+      return match[0];
+    }
 
-    doc.fillColor(
-      "#000000"
-    );
+    return raw;
   };
 
 
-  drawMetricBox(
-    "Total Profile Views",
-    summary.totalViews,
-    startX,
-    startY
-  );
+// =====================================================
+// GENERATE PDF
+// =====================================================
 
-  drawMetricBox(
-    "Search Views",
-    summary.searchViews,
-    startX +
-      cardWidth +
-      gap,
-    startY
-  );
+const generateClientPdfReport =
+  ({
+    res,
+    client,
+    dailyData,
+    summary,
+    topKeywords = [],
+    year,
+    month,
+  }) => {
 
-  drawMetricBox(
-    "Maps Views",
-    summary.mapsViews,
-    startX,
-    startY + 65
-  );
+    const doc =
+      new PDFDocument({
+        size: "A4",
 
-  drawMetricBox(
-    "Calls",
-    summary.callClicks,
-    startX +
-      cardWidth +
-      gap,
-    startY + 65
-  );
+        margin:
+          PAGE_MARGIN,
 
-  drawMetricBox(
-    "Website Clicks",
-    summary.websiteClicks,
-    startX,
-    startY + 130
-  );
-
-  drawMetricBox(
-    "Direction Requests",
-    summary.directionRequests,
-    startX +
-      cardWidth +
-      gap,
-    startY + 130
-  );
-
-  doc.y =
-    startY + 210;
+        autoFirstPage:
+          true,
+      });
 
 
-  // =====================================================
-  // DETAILED BREAKDOWN
-  // =====================================================
+    const contentWidth =
+      doc.page.width -
+      PAGE_MARGIN * 2;
 
-  doc
-    .fontSize(14)
-    .text(
-      "Detailed Breakdown",
-      {
-        underline: true,
-      }
+
+    const reportMonth =
+      `${
+        MONTHS[
+          Number(month) - 1
+        ] || month
+      } ${year}`;
+
+
+    const safeBusinessName =
+      String(
+        client.businessName ||
+          "business"
+      )
+        .replace(
+          /[^a-z0-9]/gi,
+          "-"
+        )
+        .replace(
+          /-+/g,
+          "-"
+        )
+        .toLowerCase();
+
+
+    res.setHeader(
+      "Content-Type",
+      "application/pdf"
     );
 
-  doc.moveDown(0.5);
 
-  doc
-    .fontSize(11)
-    .text(
-      `Desktop Search Views: ${summary.desktopSearch}`
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${safeBusinessName}-${year}-${month}-gbp-report.pdf"`
     );
 
-  doc.text(
-    `Mobile Search Views: ${summary.mobileSearch}`
-  );
 
-  doc.text(
-    `Desktop Maps Views: ${summary.desktopMaps}`
-  );
-
-  doc.text(
-    `Mobile Maps Views: ${summary.mobileMaps}`
-  );
-
-  doc.moveDown(1.3);
+    doc.pipe(res);
 
 
-  // =====================================================
-  // TOP KEYWORDS
-  // =====================================================
+    // =================================================
+    // FOOTER
+    // =================================================
 
-  doc
-    .fontSize(14)
-    .text(
-      "Top Search Keywords",
-      {
-        underline: true,
-      }
-    );
+    const drawFooter =
+  (
+    pageNumber
+  ) => {
 
-  doc.moveDown(0.5);
+    // Keep footer safely above PDFKit bottom margin.
+    const footerY =
+      doc.page.height -
+      PAGE_MARGIN -
+      30;
 
-  if (
-    topKeywords.length ===
-    0
-  ) {
-    doc
-      .fontSize(10)
-      .text(
-        "No keyword data found for this month."
-      );
 
-    doc.moveDown(1);
-  } else {
-    doc
-      .fontSize(9)
-      .fillColor(
-        "#111827"
-      );
-
-    doc.text(
-      "Keyword",
-      45,
-      doc.y,
-      {
-        width: 300,
-      }
-    );
-
-    doc.text(
-      "Impressions",
-      360,
-      doc.y,
-      {
-        width: 100,
-      }
-    );
-
-    doc.text(
-      "Type",
-      470,
-      doc.y,
-      {
-        width: 70,
-      }
-    );
-
+    // Divider line
     doc
       .moveTo(
-        45,
-        doc.y + 14
+        PAGE_MARGIN,
+        footerY
       )
       .lineTo(
-        550,
-        doc.y + 14
+        PAGE_MARGIN +
+          contentWidth,
+        footerY
+      )
+      .lineWidth(
+        0.5
       )
       .strokeColor(
-        "#d1d5db"
+        COLORS.border
       )
       .stroke();
 
-    doc.moveDown(1);
 
-    topKeywords
-      .slice(0, 10)
-      .forEach(
+    // Footer description
+    doc
+      .font(
+        "Helvetica"
+      )
+      .fontSize(
+        6.5
+      )
+      .fillColor(
+        COLORS.muted
+      )
+      .text(
+        "Generated by Conquest Techno Solutions using Google Business Profile Performance API data.",
+        PAGE_MARGIN,
+        footerY + 9,
+        {
+          width:
+            contentWidth -
+            100,
+
+          height:
+            10,
+
+          lineBreak:
+            false,
+        }
+      );
+
+
+    // Page number
+    doc
+      .font(
+        "Helvetica-Bold"
+      )
+      .fontSize(
+        6.5
+      )
+      .fillColor(
+        COLORS.muted
+      )
+      .text(
+        `Page ${pageNumber} of 2`,
+        PAGE_MARGIN +
+          contentWidth -
+          80,
+        footerY + 9,
+        {
+          width:
+            80,
+
+          height:
+            10,
+
+          align:
+            "right",
+
+          lineBreak:
+            false,
+        }
+      );
+  };
+
+
+    // =================================================
+    // SECTION TITLE
+    // =================================================
+
+    const sectionTitle =
+      (
+        title,
+        y
+      ) => {
+
+        doc
+          .font(
+            "Helvetica-Bold"
+          )
+          .fontSize(
+            12
+          )
+          .fillColor(
+            COLORS.text
+          )
+          .text(
+            title,
+            PAGE_MARGIN,
+            y,
+            {
+              lineBreak:
+                false,
+            }
+          );
+
+
+        doc
+          .moveTo(
+            PAGE_MARGIN,
+            y + 19
+          )
+          .lineTo(
+            PAGE_MARGIN + 38,
+            y + 19
+          )
+          .lineWidth(
+            2.5
+          )
+          .strokeColor(
+            COLORS.primary
+          )
+          .stroke();
+
+
+        return (
+          y + 31
+        );
+      };
+
+
+    // =================================================
+    // FIELD
+    // =================================================
+
+    const field =
+      (
+        label,
+        value,
+        x,
+        y,
+        width,
+        height = 27
+      ) => {
+
+        doc
+          .font(
+            "Helvetica"
+          )
+          .fontSize(
+            6.8
+          )
+          .fillColor(
+            COLORS.muted
+          )
+          .text(
+            String(label)
+              .toUpperCase(),
+            x,
+            y,
+            {
+              width,
+
+              lineBreak:
+                false,
+            }
+          );
+
+
+        doc
+          .font(
+            "Helvetica-Bold"
+          )
+          .fontSize(
+            9
+          )
+          .fillColor(
+            COLORS.text
+          )
+          .text(
+            String(
+              value ||
+                "-"
+            ),
+            x,
+            y + 12,
+            {
+              width,
+
+              height,
+
+              ellipsis:
+                true,
+            }
+          );
+      };
+
+
+    // =================================================
+    // KPI CARD
+    // =================================================
+
+    const metricCard =
+      (
+        label,
+        value,
+        x,
+        y,
+        width
+      ) => {
+
+        doc
+          .roundedRect(
+            x,
+            y,
+            width,
+            58,
+            7
+          )
+          .fillAndStroke(
+            COLORS.white,
+            COLORS.border
+          );
+
+
+        doc
+          .font(
+            "Helvetica"
+          )
+          .fontSize(
+            6.7
+          )
+          .fillColor(
+            COLORS.muted
+          )
+          .text(
+            label.toUpperCase(),
+            x + 12,
+            y + 10,
+            {
+              width:
+                width - 24,
+
+              lineBreak:
+                false,
+            }
+          );
+
+
+        doc
+          .font(
+            "Helvetica-Bold"
+          )
+          .fontSize(
+            18
+          )
+          .fillColor(
+            COLORS.primaryDark
+          )
+          .text(
+            formatNumber(
+              value
+            ),
+            x + 12,
+            y + 28,
+            {
+              width:
+                width - 24,
+
+              lineBreak:
+                false,
+            }
+          );
+      };
+
+
+    // =================================================
+    // PAGE 1 HEADER
+    // =================================================
+
+    doc
+      .rect(
+        0,
+        0,
+        doc.page.width,
+        110
+      )
+      .fill(
+        COLORS.primaryDark
+      );
+
+
+    doc
+      .font(
+        "Helvetica-Bold"
+      )
+      .fontSize(
+        18
+      )
+      .fillColor(
+        COLORS.white
+      )
+      .text(
+        "Conquest Techno Solutions",
+        PAGE_MARGIN,
+        25,
+        {
+          lineBreak:
+            false,
+        }
+      );
+
+
+    doc
+      .font(
+        "Helvetica"
+      )
+      .fontSize(
+        8.5
+      )
+      .fillColor(
+        "#DCE8FF"
+      )
+      .text(
+        "Your Marketing Partner",
+        PAGE_MARGIN,
+        50,
+        {
+          lineBreak:
+            false,
+        }
+      );
+
+
+    doc
+      .font(
+        "Helvetica-Bold"
+      )
+      .fontSize(
+        13
+      )
+      .fillColor(
+        COLORS.white
+      )
+      .text(
+        "Google Business Profile Performance Report",
+        PAGE_MARGIN,
+        73,
+        {
+          lineBreak:
+            false,
+        }
+      );
+
+
+    doc
+      .font(
+        "Helvetica"
+      )
+      .fontSize(
+        8
+      )
+      .fillColor(
+        "#DCE8FF"
+      )
+      .text(
+        reportMonth,
+        doc.page.width -
+          PAGE_MARGIN -
+          120,
+        30,
+        {
+          width: 120,
+
+          align:
+            "right",
+
+          lineBreak:
+            false,
+        }
+      );
+
+
+    // =================================================
+    // BUSINESS OVERVIEW
+    // =================================================
+
+    let y =
+      132;
+
+
+    y =
+      sectionTitle(
+        "Business Overview",
+        y
+      );
+
+
+    const overviewY =
+      y;
+
+
+    const overviewHeight =
+      135;
+
+
+    doc
+      .roundedRect(
+        PAGE_MARGIN,
+        overviewY,
+        contentWidth,
+        overviewHeight,
+        8
+      )
+      .fillAndStroke(
+        COLORS.surface,
+        COLORS.border
+      );
+
+
+    const innerX =
+      PAGE_MARGIN + 14;
+
+
+    const fieldGap =
+      22;
+
+
+    const fieldWidth =
+      (
+        contentWidth -
+        28 -
+        fieldGap
+      ) / 2;
+
+
+    const rightX =
+      innerX +
+      fieldWidth +
+      fieldGap;
+
+
+    field(
+      "Business Name",
+      client.businessName,
+      innerX,
+      overviewY + 13,
+      fieldWidth
+    );
+
+
+    field(
+      "Client ID",
+      client.clientId,
+      rightX,
+      overviewY + 13,
+      fieldWidth
+    );
+
+
+    field(
+      "Client Name",
+      client.clientName,
+      innerX,
+      overviewY + 44,
+      fieldWidth
+    );
+
+
+    field(
+      "Category",
+      client.businessCategory ||
+        "-",
+      rightX,
+      overviewY + 44,
+      fieldWidth
+    );
+
+
+    field(
+      "Google Business",
+      client.googleBusinessTitle ||
+        client.businessName,
+      innerX,
+      overviewY + 75,
+      fieldWidth
+    );
+
+
+    field(
+      "Report Month",
+      reportMonth,
+      rightX,
+      overviewY + 75,
+      fieldWidth
+    );
+
+
+    field(
+      "Location",
+      client.businessLocation ||
+        "-",
+      innerX,
+      overviewY + 106,
+      contentWidth - 28,
+      20
+    );
+
+
+    y =
+      overviewY +
+      overviewHeight +
+      16;
+
+
+    // =================================================
+    // PERFORMANCE SUMMARY
+    // =================================================
+
+    y =
+      sectionTitle(
+        "Performance Summary",
+        y
+      );
+
+
+    const metricGap =
+      10;
+
+
+    const metricWidth =
+      (
+        contentWidth -
+        metricGap * 2
+      ) / 3;
+
+
+    const metrics = [
+      [
+        "Total Profile Views",
+        summary.totalViews,
+      ],
+
+      [
+        "Search Views",
+        summary.searchViews,
+      ],
+
+      [
+        "Maps Views",
+        summary.mapsViews,
+      ],
+
+      [
+        "Calls",
+        summary.callClicks,
+      ],
+
+      [
+        "Website Clicks",
+        summary.websiteClicks,
+      ],
+
+      [
+        "Direction Requests",
+        summary.directionRequests,
+      ],
+    ];
+
+
+    metrics.forEach(
+      (
+        item,
+        index
+      ) => {
+
+        const column =
+          index % 3;
+
+
+        const row =
+          Math.floor(
+            index / 3
+          );
+
+
+        metricCard(
+          item[0],
+          item[1],
+
+          PAGE_MARGIN +
+            column *
+              (
+                metricWidth +
+                metricGap
+              ),
+
+          y +
+            row * 68,
+
+          metricWidth
+        );
+      }
+    );
+
+
+    y +=
+      136 + 15;
+
+
+    // =================================================
+    // DETAILED BREAKDOWN
+    // =================================================
+
+    y =
+      sectionTitle(
+        "Detailed Breakdown",
+        y
+      );
+
+
+    doc
+      .roundedRect(
+        PAGE_MARGIN,
+        y,
+        contentWidth,
+        55,
+        8
+      )
+      .fillAndStroke(
+        COLORS.surface,
+        COLORS.border
+      );
+
+
+    const statWidth =
+      contentWidth / 4;
+
+
+    const breakdown = [
+      [
+        "Desktop Search",
+        summary.desktopSearch,
+      ],
+
+      [
+        "Mobile Search",
+        summary.mobileSearch,
+      ],
+
+      [
+        "Desktop Maps",
+        summary.desktopMaps,
+      ],
+
+      [
+        "Mobile Maps",
+        summary.mobileMaps,
+      ],
+    ];
+
+
+    breakdown.forEach(
+      (
+        item,
+        index
+      ) => {
+
+        const x =
+          PAGE_MARGIN +
+          index *
+            statWidth +
+          13;
+
+
+        doc
+          .font(
+            "Helvetica"
+          )
+          .fontSize(
+            6.8
+          )
+          .fillColor(
+            COLORS.muted
+          )
+          .text(
+            item[0],
+            x,
+            y + 12,
+            {
+              width:
+                statWidth -
+                22,
+
+              lineBreak:
+                false,
+            }
+          );
+
+
+        doc
+          .font(
+            "Helvetica-Bold"
+          )
+          .fontSize(
+            11
+          )
+          .fillColor(
+            COLORS.text
+          )
+          .text(
+            formatNumber(
+              item[1]
+            ),
+            x,
+            y + 28,
+            {
+              width:
+                statWidth -
+                22,
+
+              lineBreak:
+                false,
+            }
+          );
+      }
+    );
+
+
+    y +=
+      71;
+
+
+    // =================================================
+    // TOP SEARCH KEYWORDS
+    // =================================================
+
+    y =
+      sectionTitle(
+        "Top Search Keywords",
+        y
+      );
+
+
+    const keywordCardHeight =
+      104;
+
+
+    doc
+      .roundedRect(
+        PAGE_MARGIN,
+        y,
+        contentWidth,
+        keywordCardHeight,
+        8
+      )
+      .fillAndStroke(
+        COLORS.white,
+        COLORS.border
+      );
+
+
+    if (
+      !Array.isArray(
+        topKeywords
+      ) ||
+      topKeywords.length ===
+        0
+    ) {
+
+      doc
+        .font(
+          "Helvetica"
+        )
+        .fontSize(
+          8.5
+        )
+        .fillColor(
+          COLORS.muted
+        )
+        .text(
+          "No keyword data found for this month.",
+          PAGE_MARGIN + 14,
+          y + 15,
+          {
+            width:
+              contentWidth -
+              28,
+          }
+        );
+
+    } else {
+
+      const keywords =
+        topKeywords.slice(
+          0,
+          10
+        );
+
+
+      const columnGap =
+        16;
+
+
+      const keywordWidth =
+        (
+          contentWidth -
+          columnGap
+        ) / 2;
+
+
+      keywords.forEach(
         (
           item,
           index
         ) => {
-          if (
-            doc.y > 740
-          ) {
-            doc.addPage();
-          }
 
-          const y =
-            doc.y;
+          const column =
+            index < 5
+              ? 0
+              : 1;
 
-          doc
-            .fontSize(8)
-            .fillColor(
-              "#374151"
+
+          const row =
+            index % 5;
+
+
+          const x =
+            PAGE_MARGIN +
+            12 +
+            column *
+              (
+                keywordWidth +
+                columnGap
+              );
+
+
+          const rowY =
+            y +
+            13 +
+            row * 18;
+
+
+          const displayValue =
+            item.displayValue ||
+            String(
+              item.impressions ||
+                0
             );
 
-          doc.text(
-            `${index + 1}. ${item.keyword}`,
-            45,
-            y,
-            {
-              width: 300,
-            }
-          );
 
-          doc.text(
-            item.displayValue ||
-              String(
-                item.impressions
-              ),
-            360,
-            y,
-            {
-              width: 100,
-            }
-          );
+          doc
+            .font(
+              "Helvetica"
+            )
+            .fontSize(
+              7.2
+            )
+            .fillColor(
+              COLORS.text
+            )
+            .text(
+              `${index + 1}. ${
+                item.keyword ||
+                "-"
+              }`,
+              x,
+              rowY,
+              {
+                width:
+                  keywordWidth -
+                  60,
 
-          doc.text(
-            item.valueType ||
-              "value",
-            470,
-            y,
-            {
-              width: 70,
-            }
-          );
+                height: 10,
 
-          doc.y =
-            y + 20;
+                ellipsis:
+                  true,
+
+                lineBreak:
+                  false,
+              }
+            );
+
+
+          doc
+            .font(
+              "Helvetica-Bold"
+            )
+            .fontSize(
+              7.2
+            )
+            .fillColor(
+              COLORS.primary
+            )
+            .text(
+              displayValue,
+              x +
+                keywordWidth -
+                52,
+              rowY,
+              {
+                width: 40,
+
+                align:
+                  "right",
+
+                lineBreak:
+                  false,
+              }
+            );
+        }
+      );
+    }
+
+
+    // =================================================
+    // PAGE 1 FOOTER
+    // =================================================
+
+    drawFooter(
+      1
+    );
+
+
+    // =================================================
+    // CREATE PAGE 2
+    // =================================================
+
+    doc.addPage({
+      size: "A4",
+
+      margin:
+        PAGE_MARGIN,
+    });
+
+
+    // =================================================
+    // PAGE 2 HEADER
+    // =================================================
+
+    doc
+      .rect(
+        0,
+        0,
+        doc.page.width,
+        72
+      )
+      .fill(
+        COLORS.primaryDark
+      );
+
+
+    doc
+      .font(
+        "Helvetica-Bold"
+      )
+      .fontSize(
+        12
+      )
+      .fillColor(
+        COLORS.white
+      )
+      .text(
+        client.businessName ||
+          "Business Performance",
+        PAGE_MARGIN,
+        23,
+        {
+          width:
+            contentWidth -
+            150,
+
+          ellipsis:
+            true,
+
+          lineBreak:
+            false,
         }
       );
 
-    doc.moveDown(1);
-  }
+
+    doc
+      .font(
+        "Helvetica"
+      )
+      .fontSize(
+        8
+      )
+      .fillColor(
+        "#DCE8FF"
+      )
+      .text(
+        reportMonth,
+        doc.page.width -
+          PAGE_MARGIN -
+          130,
+        25,
+        {
+          width: 130,
+
+          align:
+            "right",
+
+          lineBreak:
+            false,
+        }
+      );
 
 
-  // =====================================================
-  // DAILY PERFORMANCE TABLE
-  // =====================================================
-
-  doc
-    .fontSize(14)
-    .text(
-      "Daily Performance Data",
-      {
-        underline: true,
-      }
-    );
-
-  doc.moveDown(0.5);
-
-  const rowHeight =
-    20;
-
-  const columns = [
-    {
-      label: "Date",
-      x: 45,
-      width: 80,
-    },
-    {
-      label: "Views",
-      x: 130,
-      width: 65,
-    },
-    {
-      label: "Search",
-      x: 200,
-      width: 65,
-    },
-    {
-      label: "Maps",
-      x: 270,
-      width: 65,
-    },
-    {
-      label: "Calls",
-      x: 340,
-      width: 55,
-    },
-    {
-      label: "Website",
-      x: 400,
-      width: 70,
-    },
-    {
-      label: "Directions",
-      x: 475,
-      width: 75,
-    },
-  ];
+    y =
+      94;
 
 
-  const drawTableHeader =
-    () => {
-      doc
-        .fontSize(9)
-        .fillColor(
-          "#111827"
-        );
+    y =
+      sectionTitle(
+        "Daily Performance Data",
+        y
+      );
 
-      columns.forEach(
-        (col) => {
-          doc.text(
-            col.label,
-            col.x,
-            doc.y,
+
+    // =================================================
+    // TABLE
+    // =================================================
+
+    const headerHeight =
+      24;
+
+
+    const rowHeight =
+      18;
+
+
+    const tableWidths = [
+      84,
+      64,
+      64,
+      60,
+      56,
+      82,
+      97,
+    ];
+
+
+    const labels = [
+      "Date",
+      "Views",
+      "Search",
+      "Maps",
+      "Calls",
+      "Website",
+      "Directions",
+    ];
+
+
+    const aligns = [
+      "left",
+      "center",
+      "center",
+      "center",
+      "center",
+      "center",
+      "center",
+    ];
+
+
+    let tableX =
+      PAGE_MARGIN;
+
+
+    const columns =
+      tableWidths.map(
+        (
+          width,
+          index
+        ) => {
+
+          const column = {
+            x:
+              tableX,
+
+            width,
+
+            label:
+              labels[index],
+
+            align:
+              aligns[index],
+          };
+
+
+          tableX +=
+            width;
+
+
+          return column;
+        }
+      );
+
+
+    // =================================================
+    // TABLE HEADER
+    // =================================================
+
+    doc
+      .rect(
+        PAGE_MARGIN,
+        y,
+        contentWidth,
+        headerHeight
+      )
+      .fill(
+        COLORS.primary
+      );
+
+
+    columns.forEach(
+      (
+        column
+      ) => {
+
+        doc
+          .font(
+            "Helvetica-Bold"
+          )
+          .fontSize(
+            7
+          )
+          .fillColor(
+            COLORS.white
+          )
+          .text(
+            column.label,
+            column.x + 5,
+            y + 8,
             {
               width:
-                col.width,
+                column.width -
+                10,
 
-              continued:
+              align:
+                column.align,
+
+              lineBreak:
                 false,
             }
           );
-        }
-      );
-
-      doc
-        .moveTo(
-          45,
-          doc.y + 14
-        )
-        .lineTo(
-          550,
-          doc.y + 14
-        )
-        .strokeColor(
-          "#d1d5db"
-        )
-        .stroke();
-
-      doc.moveDown(1);
-    };
-
-
-  drawTableHeader();
-
-
-  dailyData.forEach(
-    (day) => {
-      if (
-        doc.y > 740
-      ) {
-        doc.addPage();
-
-        drawTableHeader();
-      }
-
-      const y =
-        doc.y;
-
-      doc
-        .fontSize(8)
-        .fillColor(
-          "#374151"
-        );
-
-      doc.text(
-        day.date,
-        columns[0].x,
-        y,
-        {
-          width:
-            columns[0].width,
-        }
-      );
-
-      doc.text(
-        String(
-          day.totalViews
-        ),
-        columns[1].x,
-        y,
-        {
-          width:
-            columns[1].width,
-        }
-      );
-
-      doc.text(
-        String(
-          day.searchViews
-        ),
-        columns[2].x,
-        y,
-        {
-          width:
-            columns[2].width,
-        }
-      );
-
-      doc.text(
-        String(
-          day.mapsViews
-        ),
-        columns[3].x,
-        y,
-        {
-          width:
-            columns[3].width,
-        }
-      );
-
-      doc.text(
-        String(
-          day.callClicks
-        ),
-        columns[4].x,
-        y,
-        {
-          width:
-            columns[4].width,
-        }
-      );
-
-      doc.text(
-        String(
-          day.websiteClicks
-        ),
-        columns[5].x,
-        y,
-        {
-          width:
-            columns[5].width,
-        }
-      );
-
-      doc.text(
-        String(
-          day.directionRequests
-        ),
-        columns[6].x,
-        y,
-        {
-          width:
-            columns[6].width,
-        }
-      );
-
-      doc.y =
-        y + rowHeight;
-    }
-  );
-
-
-  // =====================================================
-  // FOOTER
-  // =====================================================
-
-  doc.moveDown(2);
-
-  if (
-    doc.y > 700
-  ) {
-    doc.addPage();
-  }
-
-  doc
-    .fontSize(10)
-    .fillColor(
-      "#6b7280"
-    )
-    .text(
-      "This report is generated by Conquest Techno Solutions using Google Business Profile Performance API data saved for the selected month.",
-      {
-        align:
-          "center",
       }
     );
 
-  doc.end();
-};
+
+    let tableY =
+      y +
+      headerHeight;
+
+
+    // =================================================
+    // TABLE ROWS
+    // =================================================
+
+    dailyData
+      .slice(
+        0,
+        31
+      )
+      .forEach(
+        (
+          day,
+          index
+        ) => {
+
+          if (
+            index % 2 ===
+            0
+          ) {
+
+            doc
+              .rect(
+                PAGE_MARGIN,
+                tableY,
+                contentWidth,
+                rowHeight
+              )
+              .fill(
+                COLORS.surface
+              );
+          }
+
+
+          const values = [
+            formatDailyDate(
+              day.date
+            ),
+
+            formatNumber(
+              day.totalViews
+            ),
+
+            formatNumber(
+              day.searchViews
+            ),
+
+            formatNumber(
+              day.mapsViews
+            ),
+
+            formatNumber(
+              day.callClicks
+            ),
+
+            formatNumber(
+              day.websiteClicks
+            ),
+
+            formatNumber(
+              day.directionRequests
+            ),
+          ];
+
+
+          columns.forEach(
+            (
+              column,
+              columnIndex
+            ) => {
+
+              doc
+                .font(
+                  "Helvetica"
+                )
+                .fontSize(
+                  7
+                )
+                .fillColor(
+                  COLORS.text
+                )
+                .text(
+                  String(
+                    values[
+                      columnIndex
+                    ] ?? 0
+                  ),
+                  column.x + 5,
+                  tableY + 5,
+                  {
+                    width:
+                      column.width -
+                      10,
+
+                    align:
+                      column.align,
+
+                    lineBreak:
+                      false,
+                  }
+                );
+            }
+          );
+
+
+          doc
+            .moveTo(
+              PAGE_MARGIN,
+              tableY +
+                rowHeight
+            )
+            .lineTo(
+              PAGE_MARGIN +
+                contentWidth,
+              tableY +
+                rowHeight
+            )
+            .lineWidth(
+              0.35
+            )
+            .strokeColor(
+              COLORS.border
+            )
+            .stroke();
+
+
+          tableY +=
+            rowHeight;
+        }
+      );
+
+
+    // =================================================
+    // PAGE 2 FOOTER
+    // =================================================
+
+    drawFooter(
+      2
+    );
+
+
+    // =================================================
+    // FINISH
+    // =================================================
+
+    doc.end();
+  };
 
 
 module.exports = {

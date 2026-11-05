@@ -178,17 +178,17 @@ const AdminSyncHistory = () => {
                       {item.keywordResult?.success === true
                         ? "Synced"
                         : item.keywordResult?.success === false
-                        ? "Failed"
-                        : "-"}
+                          ? "Failed"
+                          : "-"}
                     </td>
                     <td>
                       {typeof item.error === "string"
                         ? item.error
                         : item.error
-                        ? JSON.stringify(item.error)
-                        : item.keywordResult?.error
-                        ? JSON.stringify(item.keywordResult.error)
-                        : "-"}
+                          ? JSON.stringify(item.error)
+                          : item.keywordResult?.error
+                            ? JSON.stringify(item.keywordResult.error)
+                            : "-"}
                     </td>
                   </tr>
                 ))}
