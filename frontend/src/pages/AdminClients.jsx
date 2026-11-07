@@ -48,6 +48,77 @@ const emptyForm = {
   },
 };
 
+const POST_DAYS = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+
+
+const getBalancedPostDayFromClients =
+  (clientList = []) => {
+
+    const counts =
+      Object.fromEntries(
+        POST_DAYS.map(
+          (day) => [
+            day,
+            0,
+          ]
+        )
+      );
+
+
+    clientList.forEach(
+      (client) => {
+
+        const day =
+          client
+            .postingSettings
+            ?.postDay;
+
+
+        if (
+          Object.prototype
+            .hasOwnProperty.call(
+              counts,
+              day
+            )
+        ) {
+          counts[day] +=
+            1;
+        }
+
+      }
+    );
+
+
+    let selectedDay =
+      POST_DAYS[0];
+
+
+    POST_DAYS.forEach(
+      (day) => {
+
+        if (
+          counts[day] <
+          counts[selectedDay]
+        ) {
+          selectedDay =
+            day;
+        }
+
+      }
+    );
+
+
+    return selectedDay;
+  };
+
 /* =========================================================
    HELPERS
 ========================================================= */
@@ -115,7 +186,7 @@ const getDaysLeft = (dateValue) => {
 
   const daysLeft = Math.ceil(
     diffTime /
-      (1000 * 60 * 60 * 24)
+    (1000 * 60 * 60 * 24)
   );
 
   return daysLeft;
@@ -140,22 +211,17 @@ const AdminClients = () => {
     setEditingClient,
   ] = useState(null);
 
-  const [editForm, setEditForm] =
-    useState(emptyForm);
+  const [editForm, setEditForm] = useState(emptyForm);
 
-  const [
-    resetLogin,
-    setResetLogin,
-  ] = useState(null);
+  const [resetLogin, setResetLogin] = useState(null);
 
-  /* =======================================================
-     CLIENT SEARCH
-  ======================================================= */
+  const [showAddClientForm, setShowAddClientForm,] = useState(false);
 
-  const [
-    clientSearch,
-    setClientSearch,
-  ] = useState("");
+const [searchTerm,setSearchTerm,] = useState("");
+
+const [clientFilter,setClientFilter,] = useState("all");
+
+const [postDayFilter, setPostDayFilter,] = useState("all");
 
   /* =======================================================
      LOAD CLIENTS
@@ -172,53 +238,279 @@ const AdminClients = () => {
           "/cts/clients"
         );
 
+
+      const loadedClients =
+        res.data.clients ||
+        [];
+
+
       setClients(
-        res.data.clients || []
+        loadedClients
       );
+
+
+      const automaticPostDay =
+        getBalancedPostDayFromClients(
+          loadedClients
+        );
+
+
+      setForm(
+        (prev) => ({
+          ...prev,
+
+          postingSettings: {
+            ...prev
+              .postingSettings,
+
+            postDay:
+              automaticPostDay,
+          },
+        })
+      );
+
     } catch (error) {
       setMessage(
         error.response?.data
           ?.message ||
-          "Failed to load clients"
+        "Failed to load clients"
       );
     }
   };
 
-  /* =======================================================
-     CLIENT SEARCH FILTER
-  ======================================================= */
+/* =======================================================
+   CLIENT FILTER HELPERS
+======================================================= */
 
-  const filteredClients =
-    clients.filter((client) => {
+const isClientExpired =
+  (client) => {
+
+    if (
+      client.serviceStatus ===
+      "expired"
+    ) {
+      return true;
+    }
+
+    if (
+      !client.serviceExpiryDate
+    ) {
+      return false;
+    }
+
+    const expiry =
+      new Date(
+        client.serviceExpiryDate
+      );
+
+    if (
+      Number.isNaN(
+        expiry.getTime()
+      )
+    ) {
+      return false;
+    }
+
+    return (
+      expiry.getTime() <
+      Date.now()
+    );
+  };
+
+
+const isClientMapped =
+  (client) => {
+
+    return (
+      client.apiConnected ===
+        true &&
+      !!String(
+        client.googleLocationId ||
+        ""
+      ).trim()
+    );
+  };
+
+
+const isClientExpiringSoon =
+  (client) => {
+
+    if (
+      !client.serviceExpiryDate ||
+      isClientExpired(client)
+    ) {
+      return false;
+    }
+
+    const expiry =
+      new Date(
+        client.serviceExpiryDate
+      );
+
+    if (
+      Number.isNaN(
+        expiry.getTime()
+      )
+    ) {
+      return false;
+    }
+
+    const difference =
+      expiry.getTime() -
+      Date.now();
+
+    const daysLeft =
+      Math.ceil(
+        difference /
+        (
+          1000 *
+          60 *
+          60 *
+          24
+        )
+      );
+
+    return (
+      daysLeft >= 0 &&
+      daysLeft <= 30
+    );
+  };
+
+
+/* =======================================================
+   FILTER CLIENT LIST
+======================================================= */
+
+const filteredClients =
+  clients.filter(
+    (client) => {
+
+      // =========================================
+      // SEARCH
+      // =========================================
+
       const search =
-        clientSearch
-          .toLowerCase()
-          .trim();
+        searchTerm
+          .trim()
+          .toLowerCase();
 
-      if (!search) {
-        return true;
+
+      if (search) {
+
+        const searchableText =
+          [
+            client.clientId,
+            client.businessName,
+            client.clientPhone,
+            client.businessLocation,
+            client.googleBusinessTitle,
+            client.businessCategory,
+            client.businessSubCategory,
+            client.clientStatus,
+            client.serviceStatus,
+            client.loginStatus,
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+
+
+        if (
+          !searchableText.includes(
+            search
+          )
+        ) {
+          return false;
+        }
       }
 
-      const searchableText = [
-        client.clientId,
-        client.businessName,
-        client.clientPhone,
-        client.businessLocation,
-        client.googleBusinessTitle,
-        client.businessCategory,
-        client.businessSubCategory,
-        client.clientStatus,
-        client.serviceStatus,
-        client.loginStatus,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
 
-      return searchableText.includes(
-        search
-      );
-    });
+      // =========================================
+      // POST DAY
+      // =========================================
+
+      if (
+        postDayFilter !==
+          "all" &&
+        client.postingSettings
+          ?.postDay !==
+          postDayFilter
+      ) {
+        return false;
+      }
+
+
+      // =========================================
+      // STATUS FILTER
+      // =========================================
+
+      switch (
+        clientFilter
+      ) {
+
+        case "active":
+          return (
+            client.clientStatus ===
+              "active" &&
+            client.serviceStatus ===
+              "active" &&
+            !isClientExpired(
+              client
+            )
+          );
+
+
+        case "expired":
+          return isClientExpired(
+            client
+          );
+
+
+        case "expiring":
+          return isClientExpiringSoon(
+            client
+          );
+
+
+        case "mapped":
+          return isClientMapped(
+            client
+          );
+
+
+        case "unmapped":
+          return !isClientMapped(
+            client
+          );
+
+
+        case "stopped":
+          return (
+            client.serviceStatus ===
+            "stopped"
+          );
+
+
+        case "inactive":
+          return (
+            client.clientStatus ===
+            "inactive"
+          );
+
+
+        case "login-inactive":
+          return (
+            client.loginStatus ===
+            "inactive"
+          );
+
+
+        default:
+          return true;
+      }
+
+    }
+  );
 
   /* =======================================================
      BASIC FORM CHANGE
@@ -236,7 +528,7 @@ const AdminClients = () => {
 
       if (
         name ===
-          "businessCategory" &&
+        "businessCategory" &&
         !isPgBusiness(value)
       ) {
         updatedForm.businessSubCategory =
@@ -259,7 +551,7 @@ const AdminClients = () => {
 
       if (
         name ===
-          "businessCategory" &&
+        "businessCategory" &&
         !isPgBusiness(value)
       ) {
         updatedForm.businessSubCategory =
@@ -287,9 +579,9 @@ const AdminClients = () => {
       };
 
       const updatedPostingSettings =
-        {
-          ...prev.postingSettings,
-        };
+      {
+        ...prev.postingSettings,
+      };
 
       if (
         name ===
@@ -347,9 +639,9 @@ const AdminClients = () => {
       };
 
       const updatedPostingSettings =
-        {
-          ...prev.postingSettings,
-        };
+      {
+        ...prev.postingSettings,
+      };
 
       if (
         name ===
@@ -509,17 +801,19 @@ const AdminClients = () => {
 
       setResetLogin(
         res.data.login ||
-          null
+        null
       );
 
       setForm(emptyForm);
+
+      setShowAddClientForm(false);
 
       loadClients();
     } catch (error) {
       setMessage(
         error.response?.data
           ?.message ||
-          "Failed to create client"
+        "Failed to create client"
       );
     }
   };
@@ -529,7 +823,14 @@ const AdminClients = () => {
   ======================================================= */
 
   const openEdit = (client) => {
-    setEditingClient(client);
+
+  setShowAddClientForm(
+    false
+  );
+
+  setEditingClient(
+    client
+  );
 
     setEditForm({
       businessName:
@@ -593,10 +894,10 @@ const AdminClients = () => {
         performanceReport:
           client.services
             ?.performanceReport ===
-          undefined
+            undefined
             ? true
             : !!client.services
-                ?.performanceReport,
+              ?.performanceReport,
       },
 
       postingSettings: {
@@ -650,8 +951,8 @@ const AdminClients = () => {
               ?.targetKeywords
           )
             ? client.businessProfile.targetKeywords.join(
-                ", "
-              )
+              ", "
+            )
             : "",
 
         servicesOffered:
@@ -661,8 +962,8 @@ const AdminClients = () => {
               ?.servicesOffered
           )
             ? client.businessProfile.servicesOffered.join(
-                ", "
-              )
+              ", "
+            )
             : "",
 
         targetArea:
@@ -712,7 +1013,7 @@ const AdminClients = () => {
       setMessage(
         error.response?.data
           ?.message ||
-          "Failed to update client"
+        "Failed to update client"
       );
     }
   };
@@ -748,7 +1049,7 @@ const AdminClients = () => {
       setMessage(
         error.response?.data
           ?.message ||
-          "Failed to delete client"
+        "Failed to delete client"
       );
     }
   };
@@ -761,7 +1062,7 @@ const AdminClients = () => {
     async (client) => {
       const newStatus =
         client.loginStatus ===
-        "active"
+          "active"
           ? "inactive"
           : "active";
 
@@ -784,7 +1085,7 @@ const AdminClients = () => {
         setMessage(
           error.response?.data
             ?.message ||
-            "Failed to update login status"
+          "Failed to update login status"
         );
       }
     };
@@ -824,7 +1125,7 @@ const AdminClients = () => {
       setMessage(
         error.response?.data
           ?.message ||
-          "Failed to reset password"
+        "Failed to reset password"
       );
     }
   };
@@ -860,7 +1161,7 @@ const AdminClients = () => {
       setMessage(
         error.response?.data
           ?.message ||
-          "Failed to renew service"
+        "Failed to renew service"
       );
     }
   };
@@ -896,9 +1197,62 @@ const AdminClients = () => {
       setMessage(
         error.response?.data
           ?.message ||
-          "Failed to stop service"
+        "Failed to stop service"
       );
     }
+  };
+
+  /* =======================================================
+   OPEN / CLOSE ADD CLIENT FORM
+======================================================= */
+
+const openAddClientForm =
+  () => {
+
+    const automaticPostDay =
+      getBalancedPostDayFromClients(
+        clients
+      );
+
+
+    setForm({
+      ...emptyForm,
+
+      postingSettings: {
+        ...emptyForm
+          .postingSettings,
+
+        postDay:
+          automaticPostDay,
+      },
+    });
+
+
+    setEditingClient(
+      null
+    );
+
+    setMessage(
+      ""
+    );
+
+    setResetLogin(
+      null
+    );
+
+    setShowAddClientForm(
+      true
+    );
+  };
+
+
+const closeAddClientForm =
+  () => {
+
+    setShowAddClientForm(
+      false
+    );
+
   };
 
   /* =======================================================
@@ -1200,13 +1554,19 @@ const AdminClients = () => {
 
               <select
                 name="postDay"
+
                 value={
                   data
                     .postingSettings
                     .postDay
                 }
+
                 onChange={
                   onPostingChange
+                }
+
+                disabled={
+                  !isEdit
                 }
               >
                 <option value="Monday">
@@ -1237,6 +1597,13 @@ const AdminClients = () => {
                   Sunday
                 </option>
               </select>
+              {!isEdit && (
+                <p className="small-muted">
+                  Automatically selected
+                  to balance businesses
+                  across the week.
+                </p>
+              )}
             </div>
 
             <div>
@@ -1403,60 +1770,139 @@ const AdminClients = () => {
     );
   };
 
+  
+
+
+
   /* =======================================================
      PAGE
   ======================================================= */
 
   return (
-    <div className="admin-clients-page">
-      <h1>
-        Admin Clients Page
-      </h1>
+  <div className="admin-clients-page">
 
-      <p>
-        Create clients, select opted
-        services, set service start
-        date, and control AI weekly
-        posting eligibility.
-      </p>
+    {/* ===================================================
+        PAGE HEADER
+    ==================================================== */}
 
-      {/* ===================================================
-          MESSAGES
-      ==================================================== */}
+    <div className="clients-page-header">
 
-      {message && (
-        <div className="info-box">
-          {message}
-        </div>
+      <div>
+        <h1>
+          Clients & Services
+        </h1>
+
+        <p>
+          Manage clients,
+          subscriptions,
+          services and Google
+          Business connections.
+        </p>
+      </div>
+
+
+      {!showAddClientForm ? (
+
+        <button
+          type="button"
+          className="add-client-btn"
+          onClick={
+            openAddClientForm
+          }
+        >
+          + Add New Client
+        </button>
+
+      ) : (
+
+        <button
+          type="button"
+          className="add-client-btn"
+          onClick={
+            closeAddClientForm
+          }
+        >
+          Close Form
+        </button>
+
       )}
 
-      {resetLogin && (
-        <div className="success-box">
-          <h3>
-            Client Login Details
-          </h3>
+    </div>
 
-          <p>
-            <b>Phone:</b>{" "}
-            {resetLogin.phone}
-          </p>
 
-          <p>
-            <b>Password:</b>{" "}
-            {resetLogin.password ||
-              resetLogin.defaultPassword}
-          </p>
+    {/* ===================================================
+        MESSAGES
+    ==================================================== */}
+
+    {message && (
+
+      <div className="info-box">
+        {message}
+      </div>
+
+    )}
+
+
+    {resetLogin && (
+
+      <div className="success-box">
+
+        <h3>
+          Client Login Details
+        </h3>
+
+        <p>
+          <b>Phone:</b>{" "}
+          {resetLogin.phone}
+        </p>
+
+        <p>
+          <b>Password:</b>{" "}
+          {resetLogin.password ||
+            resetLogin.defaultPassword}
+        </p>
+
+      </div>
+
+    )}
+
+
+    {/* ===================================================
+        ADD NEW CLIENT
+        ONLY SHOW WHEN BUTTON IS CLICKED
+    ==================================================== */}
+
+    {showAddClientForm && (
+
+      <div className="content-card add-client-card">
+
+        <div className="section-header">
+
+          <div>
+            <h2>
+              Add New Client
+            </h2>
+
+            <p className="small-muted">
+              Enter the business,
+              client and service
+              information below.
+            </p>
+          </div>
+
+
+          <button
+            type="button"
+            className="mini-btn danger"
+            onClick={
+              closeAddClientForm
+            }
+          >
+            Close
+          </button>
+
         </div>
-      )}
 
-      {/* ===================================================
-          ADD CLIENT
-      ==================================================== */}
-
-      <div className="content-card">
-        <h2>
-          Add New CTS Client
-        </h2>
 
         <form
           className="form-grid"
@@ -1464,6 +1910,7 @@ const AdminClients = () => {
             createClient
           }
         >
+
           <input
             name="businessName"
             placeholder="Business Name"
@@ -1475,6 +1922,7 @@ const AdminClients = () => {
             }
             required
           />
+
 
           <input
             name="clientPhone"
@@ -1488,6 +1936,7 @@ const AdminClients = () => {
             required
           />
 
+
           <input
             name="businessCategory"
             placeholder="Business Category"
@@ -1499,13 +1948,17 @@ const AdminClients = () => {
             }
           />
 
+
           {isPgBusiness(
             form.businessCategory
           ) && (
+
             <div>
+
               <label>
                 PG Type
               </label>
+
 
               <select
                 name="businessSubCategory"
@@ -1517,6 +1970,7 @@ const AdminClients = () => {
                 }
                 required
               >
+
                 <option value="">
                   Select PG Type
                 </option>
@@ -1534,10 +1988,11 @@ const AdminClients = () => {
                 </option>
 
                 <option value="unspecified_pg">
-                  General /
-                  Unspecified PG
+                  General / Unspecified PG
                 </option>
+
               </select>
+
 
               <p className="small-muted">
                 Used by AI poster
@@ -1545,8 +2000,11 @@ const AdminClients = () => {
                 the correct visual
                 audience.
               </p>
+
             </div>
+
           )}
+
 
           <input
             name="businessLocation"
@@ -1559,8 +2017,11 @@ const AdminClients = () => {
             }
           />
 
+
           {renderServiceFields({
-            data: form,
+
+            data:
+              form,
 
             onMainChange:
               handleChange,
@@ -1573,568 +2034,853 @@ const AdminClients = () => {
 
             onBusinessProfileChange:
               handleBusinessProfileChange,
+
           })}
 
-          <button type="submit">
+
+          <button
+            type="submit"
+          >
             Create Client
           </button>
+
         </form>
+
       </div>
 
-      {/* ===================================================
-          EDIT CLIENT
-      ==================================================== */}
+    )}
 
-      {editingClient && (
-        <div className="content-card edit-card">
-          <div className="section-header">
-            <h2>
-              Edit Client -{" "}
-              {
-                editingClient.clientId
-              }
-            </h2>
 
-            <button
-              className="mini-btn danger"
-              type="button"
-              onClick={() =>
-                setEditingClient(
-                  null
-                )
-              }
-            >
-              Close
-            </button>
-          </div>
+    {/* ===================================================
+        EDIT CLIENT
+    ==================================================== */}
 
-          <form
-            className="form-grid"
-            onSubmit={
-              updateClient
+    {editingClient && (
+
+      <div className="content-card edit-card">
+
+        <div className="section-header">
+
+          <h2>
+            Edit Client -{" "}
+            {
+              editingClient.clientId
+            }
+          </h2>
+
+
+          <button
+            className="mini-btn danger"
+            type="button"
+            onClick={() =>
+              setEditingClient(
+                null
+              )
             }
           >
-            <input
-              name="businessName"
-              placeholder="Business Name"
-              value={
-                editForm.businessName
-              }
-              onChange={
-                handleEditChange
-              }
-              required
-            />
+            Close
+          </button>
 
-            <input
-              name="clientPhone"
-              placeholder="Client Phone"
-              value={
-                editForm.clientPhone
-              }
-              onChange={
-                handleEditChange
-              }
-              required
-            />
-
-            <input
-              name="businessCategory"
-              placeholder="Business Category"
-              value={
-                editForm.businessCategory
-              }
-              onChange={
-                handleEditChange
-              }
-            />
-
-            {isPgBusiness(
-              editForm.businessCategory
-            ) && (
-              <div>
-                <label>
-                  PG Type
-                </label>
-
-                <select
-                  name="businessSubCategory"
-                  value={
-                    editForm.businessSubCategory
-                  }
-                  onChange={
-                    handleEditChange
-                  }
-                  required
-                >
-                  <option value="">
-                    Select PG Type
-                  </option>
-
-                  <option value="ladies_pg">
-                    Ladies / Women's
-                    PG
-                  </option>
-
-                  <option value="gents_pg">
-                    Gents / Men's PG
-                  </option>
-
-                  <option value="coliving_mixed">
-                    Co-living /
-                    Mixed
-                  </option>
-
-                  <option value="unspecified_pg">
-                    General /
-                    Unspecified PG
-                  </option>
-                </select>
-
-                <p className="small-muted">
-                  Used by AI poster
-                  generation to choose
-                  the correct visual
-                  audience.
-                </p>
-              </div>
-            )}
-
-            <input
-              name="businessLocation"
-              placeholder="Business Location"
-              value={
-                editForm.businessLocation
-              }
-              onChange={
-                handleEditChange
-              }
-            />
-
-            {renderServiceFields({
-              data: editForm,
-
-              onMainChange:
-                handleEditChange,
-
-              onServiceChange:
-                handleEditServiceChange,
-
-              onPostingChange:
-                handleEditPostingChange,
-
-              onBusinessProfileChange:
-                handleEditBusinessProfileChange,
-
-              isEdit: true,
-            })}
-
-            <button type="submit">
-              Update Client
-            </button>
-          </form>
         </div>
-      )}
 
-      {/* ===================================================
-          CLIENT LIST
-      ==================================================== */}
 
-      <div className="content-card">
-        <h2>
-          Client List
-        </h2>
+        <form
+          className="form-grid"
+          onSubmit={
+            updateClient
+          }
+        >
 
-        {/* ===============================================
-            CLIENT SEARCH
-        =============================================== */}
+          <input
+            name="businessName"
+            placeholder="Business Name"
+            value={
+              editForm.businessName
+            }
+            onChange={
+              handleEditChange
+            }
+            required
+          />
 
-        <div className="client-list-search-bar">
-          <div className="client-list-search-input">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <circle
-                cx="11"
-                cy="11"
-                r="7"
-              />
 
-              <path d="m20 20-4-4" />
-            </svg>
+          <input
+            name="clientPhone"
+            placeholder="Client Phone"
+            value={
+              editForm.clientPhone
+            }
+            onChange={
+              handleEditChange
+            }
+            required
+          />
 
-            <input
-              type="text"
-              placeholder="Search by client ID, business name, phone, location or Google business..."
-              value={
-                clientSearch
-              }
-              onChange={(e) =>
-                setClientSearch(
-                  e.target.value
-                )
-              }
-            />
 
-            {clientSearch && (
-              <button
-                type="button"
-                className="client-list-search-clear"
-                onClick={() =>
-                  setClientSearch(
-                    ""
-                  )
+          <input
+            name="businessCategory"
+            placeholder="Business Category"
+            value={
+              editForm.businessCategory
+            }
+            onChange={
+              handleEditChange
+            }
+          />
+
+
+          {isPgBusiness(
+            editForm.businessCategory
+          ) && (
+
+            <div>
+
+              <label>
+                PG Type
+              </label>
+
+
+              <select
+                name="businessSubCategory"
+                value={
+                  editForm.businessSubCategory
                 }
+                onChange={
+                  handleEditChange
+                }
+                required
               >
-                Clear
-              </button>
-            )}
-          </div>
 
-          <div className="client-list-search-count">
+                <option value="">
+                  Select PG Type
+                </option>
+
+                <option value="ladies_pg">
+                  Ladies / Women's PG
+                </option>
+
+                <option value="gents_pg">
+                  Gents / Men's PG
+                </option>
+
+                <option value="coliving_mixed">
+                  Co-living / Mixed
+                </option>
+
+                <option value="unspecified_pg">
+                  General / Unspecified PG
+                </option>
+
+              </select>
+
+
+              <p className="small-muted">
+                Used by AI poster
+                generation to choose
+                the correct visual
+                audience.
+              </p>
+
+            </div>
+
+          )}
+
+
+          <input
+            name="businessLocation"
+            placeholder="Business Location"
+            value={
+              editForm.businessLocation
+            }
+            onChange={
+              handleEditChange
+            }
+          />
+
+
+          {renderServiceFields({
+
+            data:
+              editForm,
+
+            onMainChange:
+              handleEditChange,
+
+            onServiceChange:
+              handleEditServiceChange,
+
+            onPostingChange:
+              handleEditPostingChange,
+
+            onBusinessProfileChange:
+              handleEditBusinessProfileChange,
+
+            isEdit:
+              true,
+
+          })}
+
+
+          <button
+            type="submit"
+          >
+            Update Client
+          </button>
+
+        </form>
+
+      </div>
+
+    )}
+
+
+    {/* ===================================================
+        CLIENT LIST
+    ==================================================== */}
+
+    <div className="content-card">
+
+      {/* ===============================================
+          CLIENT LIST HEADER
+      =============================================== */}
+
+      <div className="client-list-header">
+
+        <div>
+
+          <h2>
+            Client List
+          </h2>
+
+          <p className="small-muted">
+            Showing{" "}
             <strong>
               {
                 filteredClients.length
               }
             </strong>
+            {" "}of{" "}
+            <strong>
+              {
+                clients.length
+              }
+            </strong>
+            {" "}clients
+          </p>
 
-            <span>
-              {filteredClients.length ===
-              1
-                ? "Client"
-                : "Clients"}
-            </span>
-          </div>
         </div>
 
-        {/* ===============================================
-            CLIENT TABLE
-        =============================================== */}
+      </div>
 
-        <div className="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>
-                  Client ID
-                </th>
 
-                <th>
-                  Business
-                </th>
+      {/* ===============================================
+          CLIENT FILTERS
+      =============================================== */}
 
-                <th>
-                  Phone
-                </th>
+      <div className="client-filters">
 
-                <th>
-                  Location
-                </th>
+        {/* SEARCH */}
 
-                <th>
-                  Service
-                </th>
+        <div className="client-list-search-input">
 
-                <th>
-                  Expiry
-                </th>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
 
-                <th>
-                  API Status
-                </th>
+            <circle
+              cx="11"
+              cy="11"
+              r="7"
+            />
 
-                <th>
-                  Login Status
-                </th>
+            <path
+              d="m20 20-4-4"
+            />
 
-                <th>
-                  Google Business
-                </th>
+          </svg>
 
-                <th>
-                  Dashboard
-                </th>
 
-                <th>
-                  Actions
-                </th>
-              </tr>
-            </thead>
+          <input
+            type="text"
+            placeholder="Search client ID, business, phone or location..."
+            value={
+              searchTerm
+            }
+            onChange={(e) =>
+              setSearchTerm(
+                e.target.value
+              )
+            }
+          />
 
-            <tbody>
-              {filteredClients.map(
-                (client) => {
-                  const daysLeft =
-                    getDaysLeft(
-                      client.serviceExpiryDate
-                    );
+        </div>
 
-                  const isOptimization =
-                    !!client.services
-                      ?.gbpOptimization;
 
-                  const isAutoPost =
-                    !!client
-                      .postingSettings
-                      ?.autoPostEnabled;
+        {/* CLIENT STATUS FILTER */}
 
-                  return (
-                    <tr
-                      key={
-                        client._id ||
+        <select
+          value={
+            clientFilter
+          }
+          onChange={(e) =>
+            setClientFilter(
+              e.target.value
+            )
+          }
+        >
+
+          <option value="all">
+            All Clients
+          </option>
+
+          <option value="active">
+            Active Clients
+          </option>
+
+          <option value="expired">
+            Expired Clients
+          </option>
+
+          <option value="expiring">
+            Expiring in 30 Days
+          </option>
+
+          <option value="mapped">
+            Mapped Clients
+          </option>
+
+          <option value="unmapped">
+            Unmapped Clients
+          </option>
+
+          <option value="stopped">
+            Service Stopped
+          </option>
+
+          <option value="inactive">
+            Inactive Clients
+          </option>
+
+          <option value="login-inactive">
+            Login Inactive
+          </option>
+
+        </select>
+
+
+        {/* POST DAY FILTER */}
+
+        <select
+          value={
+            postDayFilter
+          }
+          onChange={(e) =>
+            setPostDayFilter(
+              e.target.value
+            )
+          }
+        >
+
+          <option value="all">
+            All Post Days
+          </option>
+
+          <option value="Monday">
+            Monday
+          </option>
+
+          <option value="Tuesday">
+            Tuesday
+          </option>
+
+          <option value="Wednesday">
+            Wednesday
+          </option>
+
+          <option value="Thursday">
+            Thursday
+          </option>
+
+          <option value="Friday">
+            Friday
+          </option>
+
+          <option value="Saturday">
+            Saturday
+          </option>
+
+          <option value="Sunday">
+            Sunday
+          </option>
+
+        </select>
+
+
+        {/* CLEAR FILTER */}
+
+        {(
+          searchTerm ||
+          clientFilter !==
+            "all" ||
+          postDayFilter !==
+            "all"
+        ) && (
+
+          <button
+            type="button"
+            className="mini-btn"
+            onClick={() => {
+
+              setSearchTerm(
+                ""
+              );
+
+              setClientFilter(
+                "all"
+              );
+
+              setPostDayFilter(
+                "all"
+              );
+
+            }}
+          >
+            Clear Filters
+          </button>
+
+        )}
+
+      </div>
+
+
+      {/* ===============================================
+          CLIENT TABLE
+      =============================================== */}
+
+      <div className="table-wrapper">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>
+                Client ID
+              </th>
+
+              <th>
+                Business
+              </th>
+
+              <th>
+                Phone
+              </th>
+
+              <th>
+                Location
+              </th>
+
+              <th>
+                Service
+              </th>
+
+              <th>
+                Expiry
+              </th>
+
+              <th>
+                API Status
+              </th>
+
+              <th>
+                Login Status
+              </th>
+
+              <th>
+                Google Business
+              </th>
+
+              <th>
+                Dashboard
+              </th>
+
+              <th>
+                Actions
+              </th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody>
+
+            {filteredClients.map(
+              (client) => {
+
+                const daysLeft =
+                  getDaysLeft(
+                    client.serviceExpiryDate
+                  );
+
+
+                const isOptimization =
+                  !!client.services
+                    ?.gbpOptimization;
+
+
+                const isAutoPost =
+                  !!client
+                    .postingSettings
+                    ?.autoPostEnabled;
+
+
+                return (
+
+                  <tr
+                    key={
+                      client._id ||
+                      client.clientId
+                    }
+                  >
+
+                    {/* CLIENT ID */}
+
+                    <td>
+                      {
                         client.clientId
                       }
-                    >
-                      <td>
-                        {
-                          client.clientId
-                        }
-                      </td>
+                    </td>
 
-                      <td>
-                        {
-                          client.businessName
-                        }
-                      </td>
 
-                      <td>
-                        {
-                          client.clientPhone
-                        }
-                      </td>
+                    {/* BUSINESS */}
 
-                      <td>
-                        {client.businessLocation ||
-                          "-"}
-                      </td>
+                    <td>
+                      {
+                        client.businessName
+                      }
+                    </td>
 
-                      {/* SERVICE */}
 
-                      <td>
-                        {isOptimization ? (
-                          <span className="status-success">
-                            Optimization
-                          </span>
-                        ) : client
-                            .services
-                            ?.contactUpdate ? (
-                          <span className="status-pending">
-                            Contact Update
-                          </span>
-                        ) : client
-                            .services
-                            ?.photoshootUpdate ? (
-                          <span className="status-pending">
-                            Photoshoot
-                          </span>
-                        ) : (
-                          <span className="status-pending">
-                            Basic
-                          </span>
-                        )}
+                    {/* PHONE */}
 
-                        {isAutoPost && (
-                          <div className="small-muted">
-                            Auto Post ON
-                          </div>
-                        )}
-                      </td>
+                    <td>
+                      {
+                        client.clientPhone
+                      }
+                    </td>
 
-                      {/* EXPIRY */}
 
-                      <td>
-                        <div>
-                          {formatDisplayDate(
-                            client.serviceExpiryDate
-                          )}
+                    {/* LOCATION */}
+
+                    <td>
+                      {
+                        client.businessLocation ||
+                        "-"
+                      }
+                    </td>
+
+
+                    {/* SERVICE */}
+
+                    <td>
+
+                      {isOptimization ? (
+
+                        <span className="status-success">
+                          Optimization
+                        </span>
+
+                      ) : client
+                        .services
+                        ?.contactUpdate ? (
+
+                        <span className="status-pending">
+                          Contact Update
+                        </span>
+
+                      ) : client
+                        .services
+                        ?.photoshootUpdate ? (
+
+                        <span className="status-pending">
+                          Photoshoot
+                        </span>
+
+                      ) : (
+
+                        <span className="status-pending">
+                          Basic
+                        </span>
+
+                      )}
+
+
+                      {isAutoPost && (
+
+                        <div className="small-muted">
+                          Auto Post ON
                         </div>
 
-                        {daysLeft !==
-                          "-" &&
-                          daysLeft <=
-                            5 &&
-                          daysLeft >=
-                            0 && (
-                            <span className="status-danger">
-                              {
-                                daysLeft
-                              }{" "}
-                              days left
-                            </span>
-                          )}
+                      )}
 
-                        {daysLeft !==
-                          "-" &&
-                          daysLeft <
-                            0 && (
-                            <span className="status-danger">
-                              Expired
-                            </span>
-                          )}
-                      </td>
+                    </td>
 
-                      {/* API */}
 
-                      <td>
-                        {client.apiConnected ? (
-                          <span className="status-success">
-                            Mapped
-                          </span>
-                        ) : (
-                          <span className="status-pending">
-                            Not Mapped
-                          </span>
-                        )}
-                      </td>
+                    {/* EXPIRY */}
 
-                      {/* LOGIN */}
+                    <td>
 
-                      <td>
-                        {client.loginStatus ===
-                        "active" ? (
-                          <span className="status-success">
-                            Active
-                          </span>
-                        ) : client.loginStatus ===
-                          "inactive" ? (
+                      <div>
+                        {
+                          formatDisplayDate(
+                            client.serviceExpiryDate
+                          )
+                        }
+                      </div>
+
+
+                      {daysLeft !==
+                        "-" &&
+                        daysLeft <= 5 &&
+                        daysLeft >= 0 && (
+
                           <span className="status-danger">
-                            Inactive
+                            {
+                              daysLeft
+                            }{" "}
+                            days left
                           </span>
-                        ) : (
-                          <span className="status-pending">
-                            Not Created
-                          </span>
+
                         )}
-                      </td>
 
-                      {/* GOOGLE BUSINESS */}
 
-                      <td>
-                        {client.googleBusinessTitle ||
-                          "-"}
-                      </td>
+                      {daysLeft !==
+                        "-" &&
+                        daysLeft < 0 && (
 
-                      {/* DASHBOARD */}
+                          <span className="status-danger">
+                            Expired
+                          </span>
 
-                      <td>
-                        <Link
-                          className="small-link"
-                          to={`/client-dashboard/${client.clientId}?year=2026&month=6`}
+                        )}
+
+                    </td>
+
+
+                    {/* API STATUS */}
+
+                    <td>
+
+                      {client.apiConnected ? (
+
+                        <span className="status-success">
+                          Mapped
+                        </span>
+
+                      ) : (
+
+                        <span className="status-pending">
+                          Not Mapped
+                        </span>
+
+                      )}
+
+                    </td>
+
+
+                    {/* LOGIN STATUS */}
+
+                    <td>
+
+                      {client.loginStatus ===
+                        "active" ? (
+
+                        <span className="status-success">
+                          Active
+                        </span>
+
+                      ) : client.loginStatus ===
+                        "inactive" ? (
+
+                        <span className="status-danger">
+                          Inactive
+                        </span>
+
+                      ) : (
+
+                        <span className="status-pending">
+                          Not Created
+                        </span>
+
+                      )}
+
+                    </td>
+
+
+                    {/* GOOGLE BUSINESS */}
+
+                    <td>
+                      {
+                        client.googleBusinessTitle ||
+                        "-"
+                      }
+                    </td>
+
+
+                    {/* DASHBOARD */}
+
+                    <td>
+
+                      <Link
+                        className="small-link"
+                        to={`/client-dashboard/${client.clientId}?year=2026&month=6`}
+                      >
+                        View
+                      </Link>
+
+                    </td>
+
+
+                    {/* ACTIONS */}
+
+                    <td>
+
+                      <div className="action-buttons">
+
+                        <button
+                          type="button"
+                          className="mini-btn"
+                          onClick={() =>
+                            openEdit(
+                              client
+                            )
+                          }
                         >
-                          View
-                        </Link>
-                      </td>
+                          Edit
+                        </button>
 
-                      {/* ACTIONS */}
 
-                      <td>
-                        <div className="action-buttons">
-                          <button
-                            type="button"
-                            className="mini-btn"
-                            onClick={() =>
-                              openEdit(
-                                client
-                              )
-                            }
-                          >
-                            Edit
-                          </button>
-
-                          <button
-                            type="button"
-                            className="mini-btn warning"
-                            onClick={() =>
-                              toggleLoginStatus(
-                                client
-                              )
-                            }
-                          >
-                            {client.loginStatus ===
+                        <button
+                          type="button"
+                          className="mini-btn warning"
+                          onClick={() =>
+                            toggleLoginStatus(
+                              client
+                            )
+                          }
+                        >
+                          {
+                            client.loginStatus ===
                             "active"
                               ? "Deactivate"
-                              : "Activate"}
-                          </button>
+                              : "Activate"
+                          }
+                        </button>
 
-                          <button
-                            type="button"
-                            className="mini-btn"
-                            onClick={() =>
-                              resetPassword(
-                                client
-                              )
-                            }
-                          >
-                            Reset Password
-                          </button>
 
-                          <button
-                            type="button"
-                            className="mini-btn"
-                            onClick={() =>
-                              renewService(
-                                client
-                              )
-                            }
-                          >
-                            Renew
-                          </button>
+                        <button
+                          type="button"
+                          className="mini-btn"
+                          onClick={() =>
+                            resetPassword(
+                              client
+                            )
+                          }
+                        >
+                          Reset Password
+                        </button>
 
-                          <button
-                            type="button"
-                            className="mini-btn warning"
-                            onClick={() =>
-                              stopService(
-                                client
-                              )
-                            }
-                          >
-                            Stop Service
-                          </button>
 
-                          <button
-                            type="button"
-                            className="mini-btn danger"
-                            onClick={() =>
-                              deleteClient(
-                                client
-                              )
-                            }
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                }
-              )}
+                        <button
+                          type="button"
+                          className="mini-btn"
+                          onClick={() =>
+                            renewService(
+                              client
+                            )
+                          }
+                        >
+                          Renew
+                        </button>
 
-              {filteredClients.length ===
-                0 && (
+
+                        <button
+                          type="button"
+                          className="mini-btn warning"
+                          onClick={() =>
+                            stopService(
+                              client
+                            )
+                          }
+                        >
+                          Stop Service
+                        </button>
+
+
+                        <button
+                          type="button"
+                          className="mini-btn danger"
+                          onClick={() =>
+                            deleteClient(
+                              client
+                            )
+                          }
+                        >
+                          Delete
+                        </button>
+
+                      </div>
+
+                    </td>
+
+                  </tr>
+
+                );
+
+              }
+            )}
+
+
+            {/* NO RESULT */}
+
+            {filteredClients.length ===
+              0 && (
+
                 <tr>
+
                   <td
                     colSpan="11"
                     className="client-list-empty"
                   >
-                    {clientSearch
-                      ? `No clients found matching "${clientSearch}".`
-                      : "No clients created yet."}
+
+                    {clients.length === 0
+                      ? "No clients created yet."
+                      : "No clients match the selected filters."}
+
                   </td>
+
                 </tr>
+
               )}
-            </tbody>
-          </table>
-        </div>
+
+          </tbody>
+
+        </table>
+
       </div>
+
     </div>
-  );
+
+  </div>
+);
 };
 
 export default AdminClients;

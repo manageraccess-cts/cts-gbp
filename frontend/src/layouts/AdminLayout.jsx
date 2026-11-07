@@ -1,8 +1,10 @@
-import { useState } from "react";
+import {useEffect, useState,} from "react";
 import {
   NavLink,
   useNavigate,
 } from "react-router-dom";
+
+import api from "../api/axiosInstance";
 
 import "../css/adminLayout.css";
 
@@ -88,13 +90,6 @@ const AdminNavIcon = ({ type }) => {
       </>
     ),
 
-    search: (
-      <>
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-4-4" />
-      </>
-    ),
-
     chevron: (
       <path d="m9 10 3 3 3-3" />
     ),
@@ -121,6 +116,209 @@ const AdminLayout = ({ children }) => {
 
   const [mobileOpen, setMobileOpen] =
     useState(false);
+
+    const [
+  notificationOpen,
+  setNotificationOpen,
+] = useState(false);
+
+const [
+  profileOpen,
+  setProfileOpen,
+] = useState(false);
+
+const [
+  expiryNotifications,
+  setExpiryNotifications,
+] = useState([]);
+
+const [
+  notificationLoading,
+  setNotificationLoading,
+] = useState(false);
+
+const EXPIRY_NOTIFICATION_DAYS =
+  30;
+
+const DAY_IN_MS =
+  1000 *
+  60 *
+  60 *
+  24;
+
+  const loadExpiryNotifications =
+  async () => {
+
+    try {
+
+      setNotificationLoading(
+        true
+      );
+
+
+      const res =
+        await api.get(
+          "/cts/clients"
+        );
+
+
+      const clients =
+        res.data.clients ||
+        [];
+
+
+      const now =
+        Date.now();
+
+
+      const notifications =
+        clients
+          .filter(
+            (client) => {
+
+              // Only active clients
+              if (
+                client.clientStatus !==
+                "active"
+              ) {
+                return false;
+              }
+
+
+              // Only active services
+              if (
+                client.serviceStatus !==
+                "active"
+              ) {
+                return false;
+              }
+
+
+              // Must have expiry date
+              if (
+                !client.serviceExpiryDate
+              ) {
+                return false;
+              }
+
+
+              const expiryTime =
+                new Date(
+                  client.serviceExpiryDate
+                ).getTime();
+
+
+              if (
+                Number.isNaN(
+                  expiryTime
+                )
+              ) {
+                return false;
+              }
+
+
+              const difference =
+                expiryTime -
+                now;
+
+
+              return (
+                difference >= 0 &&
+                difference <=
+                  EXPIRY_NOTIFICATION_DAYS *
+                  DAY_IN_MS
+              );
+
+            }
+          )
+          .map(
+            (client) => {
+
+              const expiryTime =
+                new Date(
+                  client.serviceExpiryDate
+                ).getTime();
+
+
+              const daysLeft =
+                Math.max(
+                  0,
+
+                  Math.ceil(
+                    (
+                      expiryTime -
+                      now
+                    ) /
+                    DAY_IN_MS
+                  )
+                );
+
+
+              return {
+                ...client,
+
+                daysLeft,
+              };
+
+            }
+          )
+          .sort(
+            (a, b) =>
+              a.daysLeft -
+              b.daysLeft
+          );
+
+
+      setExpiryNotifications(
+        notifications
+      );
+
+    } catch (error) {
+
+      console.log(
+        "FAILED TO LOAD EXPIRY NOTIFICATIONS:",
+        error.response?.data ||
+          error.message
+      );
+
+    } finally {
+
+      setNotificationLoading(
+        false
+      );
+
+    }
+
+  };
+
+  useEffect(() => {
+
+  loadExpiryNotifications();
+
+
+  const interval =
+    setInterval(
+      () => {
+
+        loadExpiryNotifications();
+
+      },
+
+      10 *
+        60 *
+        1000
+    );
+
+
+  return () => {
+
+    clearInterval(
+      interval
+    );
+
+  };
+
+}, []);
 
   const loggedUser = JSON.parse(
     sessionStorage.getItem(
@@ -209,6 +407,8 @@ const AdminLayout = ({ children }) => {
       .trim()
       .charAt(0)
       .toUpperCase() || "A";
+
+  
 
   return (
     <div className="admin-layout">
@@ -329,54 +529,390 @@ const AdminLayout = ({ children }) => {
         {/* TOP BAR */}
 
         <header className="admin-topbar">
+
+  {/* MOBILE MENU */}
+
+  <button
+    type="button"
+    className="admin-mobile-menu"
+    onClick={() =>
+      setMobileOpen(true)
+    }
+  >
+    <AdminNavIcon type="menu" />
+  </button>
+
+
+  {/* RIGHT SIDE */}
+
+  <div className="admin-topbar-right">
+
+    {/* NOTIFICATION */}
+
+<div className="admin-topbar-dropdown-wrap">
+
+  <button
+    type="button"
+    className="admin-notification-button"
+    aria-label="Service expiry notifications"
+    aria-expanded={
+      notificationOpen
+    }
+    onClick={() => {
+
+      const nextState =
+        !notificationOpen;
+
+
+      setNotificationOpen(
+        nextState
+      );
+
+
+      setProfileOpen(
+        false
+      );
+
+
+      if (nextState) {
+        loadExpiryNotifications();
+      }
+
+    }}
+  >
+
+    <AdminNavIcon
+      type="bell"
+    />
+
+
+    {expiryNotifications.length >
+      0 && (
+
+      <span className="admin-notification-count">
+
+        {expiryNotifications.length >
+        99
+          ? "99+"
+          : expiryNotifications.length}
+
+      </span>
+
+    )}
+
+  </button>
+
+
+  {notificationOpen && (
+
+    <div className="admin-notification-dropdown">
+
+      {/* HEADER */}
+
+      <div className="admin-notification-header">
+
+        <div>
+
+          <strong>
+            Service Expiry
+          </strong>
+
+          <span>
+            Upcoming renewals
+          </span>
+
+        </div>
+
+
+        <span className="admin-notification-total">
+          {
+            expiryNotifications.length
+          }
+        </span>
+
+      </div>
+
+
+      {/* LOADING */}
+
+      {notificationLoading && (
+
+        <div className="admin-notification-empty">
+          Checking subscriptions...
+        </div>
+
+      )}
+
+
+      {/* NO NOTIFICATIONS */}
+
+      {!notificationLoading &&
+        expiryNotifications.length ===
+          0 && (
+
+        <div className="admin-notification-empty">
+
+          <strong>
+            All clear
+          </strong>
+
+          <span>
+            No services expire within
+            the next{" "}
+            {
+              EXPIRY_NOTIFICATION_DAYS
+            }{" "}
+            days.
+          </span>
+
+        </div>
+
+      )}
+
+
+      {/* EXPIRY LIST */}
+
+      {!notificationLoading &&
+        expiryNotifications.length >
+          0 && (
+
+        <div className="admin-notification-list">
+
+          {expiryNotifications.map(
+            (client) => {
+
+              const urgent =
+                client.daysLeft <=
+                5;
+
+
+              return (
+
+                <button
+                  type="button"
+                  key={
+                    client.clientId
+                  }
+                  className={`admin-expiry-notification ${
+                    urgent
+                      ? "admin-expiry-notification--urgent"
+                      : ""
+                  }`}
+                  onClick={() => {
+
+                    setNotificationOpen(
+                      false
+                    );
+
+                    navigate(
+                      "/admin/clients"
+                    );
+
+                  }}
+                >
+
+                  <div className="admin-expiry-notification-main">
+
+                    <strong>
+                      {
+                        client.businessName
+                      }
+                    </strong>
+
+                    <span>
+                      {
+                        client.clientId
+                      }
+                    </span>
+
+                    <small>
+
+                      Expires{" "}
+                      {
+                        new Date(
+                          client.serviceExpiryDate
+                        ).toLocaleDateString(
+                          "en-IN",
+                          {
+                            day:
+                              "2-digit",
+
+                            month:
+                              "short",
+
+                            year:
+                              "numeric",
+                          }
+                        )
+                      }
+
+                    </small>
+
+                  </div>
+
+
+                  <div className="admin-expiry-days">
+
+                    <strong>
+
+                      {client.daysLeft ===
+                      0
+                        ? "Today"
+                        : client.daysLeft ===
+                          1
+                          ? "1 day"
+                          : `${client.daysLeft} days`}
+
+                    </strong>
+
+                    {client.daysLeft >
+                      0 && (
+
+                      <span>
+                        left
+                      </span>
+
+                    )}
+
+                  </div>
+
+                </button>
+
+              );
+
+            }
+          )}
+
+        </div>
+
+      )}
+
+
+      {/* FOOTER */}
+
+      {!notificationLoading &&
+        expiryNotifications.length >
+          0 && (
+
+        <button
+          type="button"
+          className="admin-notification-view-all"
+          onClick={() => {
+
+            setNotificationOpen(
+              false
+            );
+
+            navigate(
+              "/admin/clients"
+            );
+
+          }}
+        >
+          View All Clients
+        </button>
+
+      )}
+
+    </div>
+
+  )}
+
+</div>
+
+
+    {/* ADMIN PROFILE */}
+
+    <div className="admin-topbar-dropdown-wrap">
+
+      <button
+        type="button"
+        className="admin-topbar-profile"
+        aria-expanded={profileOpen}
+        onClick={() => {
+          setProfileOpen(
+            (prev) => !prev
+          );
+
+          setNotificationOpen(false);
+        }}
+      >
+
+        <div className="admin-topbar-avatar">
+          {initial}
+        </div>
+
+
+        <div className="admin-topbar-user">
+
+          <strong>
+            {displayName}
+          </strong>
+
+          <span>
+            Administrator
+          </span>
+
+        </div>
+
+
+        <AdminNavIcon
+          type="chevron"
+        />
+
+      </button>
+
+
+      {profileOpen && (
+
+        <div className="admin-profile-dropdown">
+
+          <div className="admin-profile-dropdown-info">
+
+            <strong>
+              {displayName}
+            </strong>
+
+            <span>
+              Administrator
+            </span>
+
+            {loggedUser?.phone && (
+              <small>
+                {loggedUser.phone}
+              </small>
+            )}
+
+          </div>
+
+
+          <div className="admin-profile-dropdown-divider" />
+
+
           <button
             type="button"
-            className="admin-mobile-menu"
-            onClick={() =>
-              setMobileOpen(true)
-            }
+            className="admin-profile-logout"
+            onClick={logout}
           >
-            <AdminNavIcon type="menu" />
+            <AdminNavIcon
+              type="logout"
+            />
+
+            <span>
+              Logout
+            </span>
+
           </button>
 
-          <div className="admin-topbar-search">
-            <AdminNavIcon type="search" />
+        </div>
 
-            <input
-              type="text"
-              placeholder="Search clients, locations, or anything..."
-            />
-          </div>
+      )}
 
-          <div className="admin-topbar-right">
-            <button
-              type="button"
-              className="admin-notification-button"
-            >
-              <AdminNavIcon type="bell" />
+    </div>
 
-              <span />
-            </button>
+  </div>
 
-            <div className="admin-topbar-profile">
-              <div className="admin-topbar-avatar">
-                {initial}
-              </div>
-
-              <div className="admin-topbar-user">
-                <strong>
-                  {displayName}
-                </strong>
-
-                <span>
-                  Administrator
-                </span>
-              </div>
-
-              <AdminNavIcon type="chevron" />
-            </div>
-          </div>
-        </header>
+</header>
 
         {/* PAGE */}
 

@@ -38,7 +38,7 @@ const AdminSyncHistory = () => {
   return (
     <div>
       <h1>Sync History Log</h1>
-      <p>Track manual sync and weekly auto-sync status.</p>
+      <p>Track manual sync and scheduled auto-sync status.</p>
 
       {message && <div className="info-box">{message}</div>}
 

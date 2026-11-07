@@ -12,11 +12,46 @@ const AdminSyncCenter = () => {
      SYNC FORM
   ========================================================= */
 
-  const [year, setYear] =
-    useState("2026");
+  const getCurrentIndiaPeriod =
+  () => {
+    const indiaDate =
+      new Date(
+        new Date().toLocaleString(
+          "en-US",
+          {
+            timeZone:
+              "Asia/Kolkata",
+          }
+        )
+      );
 
-  const [month, setMonth] =
-    useState("6");
+    return {
+      year:
+        String(
+          indiaDate.getFullYear()
+        ),
+
+      month:
+        String(
+          indiaDate.getMonth() + 1
+        ),
+    };
+  };
+
+
+const currentIndiaPeriod =
+  getCurrentIndiaPeriod();
+
+
+const [year, setYear] =
+  useState(
+    currentIndiaPeriod.year
+  );
+
+const [month, setMonth] =
+  useState(
+    currentIndiaPeriod.month
+  );
 
   const [message, setMessage] =
     useState("");
@@ -686,7 +721,7 @@ const AdminSyncCenter = () => {
 
             <p>
               Track manual syncs and
-              scheduled weekly
+              twice-weekly scheduled
               synchronization activity.
             </p>
           </div>

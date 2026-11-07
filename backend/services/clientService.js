@@ -1,17 +1,17 @@
 const bcrypt =
-    require("bcryptjs");
+  require("bcryptjs");
 
 const CtsClient =
-    require("../models/CtsClient");
+  require("../models/CtsClient");
 
 const PortalUser =
-    require("../models/PortalUser");
+  require("../models/PortalUser");
 
 const {
-    buildServiceDateFields,
-    buildClientServiceFields,
+  buildServiceDateFields,
+  buildClientServiceFields,
 } = require(
-    "../utils/clientUtils"
+  "../utils/clientUtils"
 );
 
 // =====================================================
@@ -24,10 +24,6 @@ const normalizePhone = (phone = "") => {
 
   return digits.slice(-10);
 };
-
-// =====================================================
-// GENERATE CLIENT ID
-// =====================================================
 
 // =====================================================
 // GENERATE CLIENT ID
@@ -88,209 +84,334 @@ const generateClientId = async () => {
 };
 
 // =====================================================
+// AUTOMATIC BALANCED POST DAY
+// =====================================================
+
+const POST_DAYS = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+
+
+const getBalancedPostDay =
+  async () => {
+
+    const distribution =
+      await CtsClient.aggregate([
+        {
+          $match: {
+            "postingSettings.postDay": {
+              $in:
+                POST_DAYS,
+            },
+          },
+        },
+
+        {
+          $group: {
+            _id:
+              "$postingSettings.postDay",
+
+            count: {
+              $sum: 1,
+            },
+          },
+        },
+      ]);
+
+
+    const counts =
+      Object.fromEntries(
+        POST_DAYS.map(
+          (day) => [
+            day,
+            0,
+          ]
+        )
+      );
+
+
+    distribution.forEach(
+      (item) => {
+
+        if (
+          Object.prototype
+            .hasOwnProperty.call(
+              counts,
+              item._id
+            )
+        ) {
+          counts[item._id] =
+            item.count;
+        }
+
+      }
+    );
+
+
+    let selectedDay =
+      POST_DAYS[0];
+
+
+    POST_DAYS.forEach(
+      (day) => {
+
+        if (
+          counts[day] <
+          counts[selectedDay]
+        ) {
+          selectedDay =
+            day;
+        }
+
+      }
+    );
+
+
+    console.log(
+      "AUTO POST DAY DISTRIBUTION:",
+      counts
+    );
+
+    console.log(
+      "AUTO POST DAY SELECTED:",
+      selectedDay
+    );
+
+
+    return selectedDay;
+  };
+
+// =====================================================
 // CREATE CLIENT
 // =====================================================
 
 const createClient = async (data) => {
-    const {
-        businessName,
-        clientPhone,
-        businessCategory,
-        businessSubCategory,
-        businessLocation,
-        clientStatus,
-        serviceStartedDate,
-    } = data;
+  const {
+    businessName,
+    clientPhone,
+    businessCategory,
+    businessSubCategory,
+    businessLocation,
+    clientStatus,
+    serviceStartedDate,
+  } = data;
 
-    const normalizedClientPhone =
-  normalizePhone(clientPhone);
+  const normalizedClientPhone =
+    normalizePhone(clientPhone);
 
-    // -----------------------------------------------------
-    // CHECK WHETHER THIS MOBILE NUMBER ALREADY HAS
-    // A PORTAL ACCOUNT
-    // -----------------------------------------------------
-    const existingUser =
-  await PortalUser.findOne({
-    phone: normalizedClientPhone,
-  });
-
-    // An admin mobile number must never be reused
-    // as a client account.
-    if (existingUser && existingUser.role !== "client") {
-        const error = new Error(
-            "This phone number is already being used by an admin account"
-        );
-
-        error.statusCode = 400;
-        throw error;
-    }
-
-    // -----------------------------------------------------
-    // CREATE NEW BUSINESS ID
-    // -----------------------------------------------------
-    const clientId = await generateClientId();
-
-    // -----------------------------------------------------
-    // SERVICE DETAILS
-    // -----------------------------------------------------
-    const serviceDates =
-        buildServiceDateFields(
-            serviceStartedDate
-        );
-
-    const serviceFields =
-        buildClientServiceFields(
-            data
-        );
-
-    // -----------------------------------------------------
-    // CREATE BUSINESS
-    //
-    // We no longer ask for Client Name or Client Email.
-    // Business Name is stored as clientName internally
-    // for backward compatibility.
-    // -----------------------------------------------------
-    const client =
-        await CtsClient.create({
-            clientId,
-
-            businessName,
-
-            clientName:
-                businessName,
-
-            clientPhone:
-                normalizedClientPhone,
-
-            clientEmail:
-                "",
-
-            businessCategory:
-                businessCategory || "",
-
-            businessSubCategory:
-                businessSubCategory || "",
-
-            businessLocation:
-                businessLocation || "",
-
-            clientStatus:
-                clientStatus || "active",
-
-            serviceStatus:
-                "active",
-
-            ...serviceDates,
-            ...serviceFields,
-        });
-
-    // -----------------------------------------------------
-    // EXISTING OWNER
-    //
-    // If this phone number already belongs to a client,
-    // DO NOT create another PortalUser.
-    // DO NOT reset the password.
-    //
-    // Just attach this new business to the same account.
-    // -----------------------------------------------------
-    if (existingUser) {
-        const existingClientIds =
-            Array.isArray(existingUser.clientIds)
-                ? existingUser.clientIds
-                : [];
-
-        const allClientIds = [
-            existingUser.clientId,
-            ...existingClientIds,
-            clientId,
-        ].filter(Boolean);
-
-        existingUser.clientIds = [
-            ...new Set(allClientIds),
-        ];
-
-        // Keep first business as the old compatibility clientId.
-        if (!existingUser.clientId) {
-            existingUser.clientId =
-                existingUser.clientIds[0] || clientId;
-        }
-
-        await existingUser.save();
-
-        return {
-            client,
-
-            login: {
-  phone:
-    normalizedClientPhone,
-
-  existingAccount:
-    true,
-},
-
-            accountMessage:
-                "Business added to the existing portal account. Existing password remains unchanged.",
-        };
-    }
-
-    // -----------------------------------------------------
-    // NEW OWNER
-    //
-    // This phone has never been registered before.
-    // Create a new login.
-    // -----------------------------------------------------
-    const defaultPassword =
-  `CTS@${normalizedClientPhone.slice(-4)}`;
-
-    const passwordHash =
-        await bcrypt.hash(
-            defaultPassword,
-            10
-        );
-
-    await PortalUser.create({
-        name:
-            businessName,
-
-        phone:
-            normalizedClientPhone,
-
-        email:
-            "",
-
-        passwordHash,
-
-        role:
-            "client",
-
-        // Keep old field temporarily.
-        clientId,
-
-        // New multiple-business field.
-        clientIds: [
-            clientId,
-        ],
-
-        status:
-            "active",
+  // -----------------------------------------------------
+  // CHECK WHETHER THIS MOBILE NUMBER ALREADY HAS
+  // A PORTAL ACCOUNT
+  // -----------------------------------------------------
+  const existingUser =
+    await PortalUser.findOne({
+      phone: normalizedClientPhone,
     });
 
+  // An admin mobile number must never be reused
+  // as a client account.
+  if (existingUser && existingUser.role !== "client") {
+    const error = new Error(
+      "This phone number is already being used by an admin account"
+    );
+
+    error.statusCode = 400;
+    throw error;
+  }
+
+// -----------------------------------------------------
+// CREATE NEW BUSINESS ID
+// -----------------------------------------------------
+
+const clientId =
+  await generateClientId();
+
+
+// -----------------------------------------------------
+// AUTOMATICALLY SELECT BALANCED POST DAY
+// -----------------------------------------------------
+
+const automaticPostDay =
+  await getBalancedPostDay();
+
+
+// -----------------------------------------------------
+// SERVICE DETAILS
+// -----------------------------------------------------
+  const serviceDates =
+    buildServiceDateFields(
+      serviceStartedDate
+    );
+
+  const serviceFields =
+  buildClientServiceFields({
+    ...data,
+
+    postingSettings: {
+      ...(
+        data.postingSettings ||
+        {}
+      ),
+
+      postDay:
+        automaticPostDay,
+    },
+  });
+
+  // -----------------------------------------------------
+  // CREATE BUSINESS
+  //
+  // We no longer ask for Client Name or Client Email.
+  // Business Name is stored as clientName internally
+  // for backward compatibility.
+  // -----------------------------------------------------
+  const client =
+    await CtsClient.create({
+      clientId,
+
+      businessName,
+
+      clientName:
+        businessName,
+
+      clientPhone:
+        normalizedClientPhone,
+
+      clientEmail:
+        "",
+
+      businessCategory:
+        businessCategory || "",
+
+      businessSubCategory:
+        businessSubCategory || "",
+
+      businessLocation:
+        businessLocation || "",
+
+      clientStatus:
+        clientStatus || "active",
+
+      serviceStatus:
+        "active",
+
+      ...serviceDates,
+      ...serviceFields,
+    });
+
+  // -----------------------------------------------------
+  // EXISTING OWNER
+  //
+  // If this phone number already belongs to a client,
+  // DO NOT create another PortalUser.
+  // DO NOT reset the password.
+  //
+  // Just attach this new business to the same account.
+  // -----------------------------------------------------
+  if (existingUser) {
+    const existingClientIds =
+      Array.isArray(existingUser.clientIds)
+        ? existingUser.clientIds
+        : [];
+
+    const allClientIds = [
+      existingUser.clientId,
+      ...existingClientIds,
+      clientId,
+    ].filter(Boolean);
+
+    existingUser.clientIds = [
+      ...new Set(allClientIds),
+    ];
+
+    // Keep first business as the old compatibility clientId.
+    if (!existingUser.clientId) {
+      existingUser.clientId =
+        existingUser.clientIds[0] || clientId;
+    }
+
+    await existingUser.save();
+
     return {
-        client,
+      client,
 
-        login: {
-            phone:
-                normalizedClientPhone,
+      login: {
+        phone:
+          normalizedClientPhone,
 
-            defaultPassword,
+        existingAccount:
+          true,
+      },
 
-            existingAccount:
-                false,
-        },
-
-        accountMessage:
-            "New portal account created successfully.",
+      accountMessage:
+        "Business added to the existing portal account. Existing password remains unchanged.",
     };
+  }
+
+  // -----------------------------------------------------
+  // NEW OWNER
+  //
+  // This phone has never been registered before.
+  // Create a new login.
+  // -----------------------------------------------------
+  const defaultPassword =
+    `CTS@${normalizedClientPhone.slice(-4)}`;
+
+  const passwordHash =
+    await bcrypt.hash(
+      defaultPassword,
+      10
+    );
+
+  await PortalUser.create({
+    name:
+      businessName,
+
+    phone:
+      normalizedClientPhone,
+
+    email:
+      "",
+
+    passwordHash,
+
+    role:
+      "client",
+
+    // Keep old field temporarily.
+    clientId,
+
+    // New multiple-business field.
+    clientIds: [
+      clientId,
+    ],
+
+    status:
+      "active",
+  });
+
+  return {
+    client,
+
+    login: {
+      phone:
+        normalizedClientPhone,
+
+      defaultPassword,
+
+      existingAccount:
+        false,
+    },
+
+    accountMessage:
+      "New portal account created successfully.",
+  };
 };
 
 // =====================================================
@@ -298,68 +419,68 @@ const createClient = async (data) => {
 // =====================================================
 
 const getClients = async () => {
-    const clients =
-        await CtsClient.find()
-            .sort({
-                createdAt: -1,
-            })
-            .lean();
+  const clients =
+    await CtsClient.find()
+      .sort({
+        createdAt: -1,
+      })
+      .lean();
 
-    const clientIds =
-        clients.map(
-            (client) =>
-                client.clientId
-        );
+  const clientIds =
+    clients.map(
+      (client) =>
+        client.clientId
+    );
 
-    const portalUsers =
-  await PortalUser.find({
-    role: "client",
+  const portalUsers =
+    await PortalUser.find({
+      role: "client",
 
-    $or: [
-      {
-        clientId: {
-          $in: clientIds,
+      $or: [
+        {
+          clientId: {
+            $in: clientIds,
+          },
         },
-      },
 
-      {
-        clientIds: {
-          $in: clientIds,
+        {
+          clientIds: {
+            $in: clientIds,
+          },
         },
-      },
-    ],
-  }).lean();
+      ],
+    }).lean();
 
-    const clientsWithLogin =
-        clients.map(
-            (client) => {
-                const user =
-                    portalUsers.find(
-                        (item) =>
-                            item.clientId === client.clientId ||
-                            (
-                                Array.isArray(item.clientIds) &&
-                                item.clientIds.includes(
-                                    client.clientId
-                                )
-                            )
-                    );
+  const clientsWithLogin =
+    clients.map(
+      (client) => {
+        const user =
+          portalUsers.find(
+            (item) =>
+              item.clientId === client.clientId ||
+              (
+                Array.isArray(item.clientIds) &&
+                item.clientIds.includes(
+                  client.clientId
+                )
+              )
+          );
 
-                return {
-                    ...client,
+        return {
+          ...client,
 
-                    loginStatus:
-                        user?.status ||
-                        "not-created",
+          loginStatus:
+            user?.status ||
+            "not-created",
 
-                    loginPhone:
-                        user?.phone ||
-                        client.clientPhone,
-                };
-            }
-        );
+          loginPhone:
+            user?.phone ||
+            client.clientPhone,
+        };
+      }
+    );
 
-    return clientsWithLogin;
+  return clientsWithLogin;
 };
 
 // =====================================================
@@ -367,43 +488,43 @@ const getClients = async () => {
 // =====================================================
 
 const mapGoogleLocation = async ({
+  clientId,
+  googleAccountName,
+  googleLocationName,
+  googleBusinessTitle,
+}) => {
+  const googleLocationId =
+    googleLocationName.replace(
+      "locations/",
+      ""
+    );
+
+  const client =
+    await CtsClient.findOneAndUpdate(
+      {
         clientId,
+      },
+      {
         googleAccountName,
+
         googleLocationName,
-        googleBusinessTitle,
-    }) => {
-        const googleLocationId =
-            googleLocationName.replace(
-                "locations/",
-                ""
-            );
 
-        const client =
-            await CtsClient.findOneAndUpdate(
-                {
-                    clientId,
-                },
-                {
-                    googleAccountName,
+        googleLocationId,
 
-                    googleLocationName,
+        googleBusinessTitle:
+          googleBusinessTitle ||
+          "",
 
-                    googleLocationId,
+        apiConnected:
+          true,
+      },
+      {
+        new: true,
+      }
+    );
 
-                    googleBusinessTitle:
-                        googleBusinessTitle ||
-                        "",
-
-                    apiConnected:
-                        true,
-                },
-                {
-                    new: true,
-                }
-            );
-
-        return client;
-    };
+  return client;
+};
 
 // =====================================================
 // UPDATE CLIENT
@@ -569,7 +690,7 @@ const updateClient = async ({
   if (
     currentOwner &&
     currentOwner.phone ===
-      normalizedClientPhone
+    normalizedClientPhone
   ) {
     const ids = [
       currentOwner.clientId,
@@ -789,7 +910,7 @@ const deleteClient = async (
       // make another business primary.
       if (
         owner.clientId ===
-          clientId ||
+        clientId ||
         !remainingIds.includes(
           owner.clientId
         )
@@ -936,152 +1057,150 @@ const resetClientPassword = async (
 // =====================================================
 
 const getRenewalReminders = async () => {
-        const today =
-            new Date();
+  const today =
+    new Date();
 
-        const nextFiveDays =
-            new Date();
+  const nextFiveDays =
+    new Date();
 
-        nextFiveDays.setDate(
-            today.getDate() + 5
+  nextFiveDays.setDate(
+    today.getDate() + 5
+  );
+
+  const clients =
+    await CtsClient.find({
+      serviceStatus:
+        "active",
+
+      serviceExpiryDate: {
+        $gte:
+          today,
+
+        $lte:
+          nextFiveDays,
+      },
+    }).sort({
+      serviceExpiryDate: 1,
+    });
+
+  return clients.map(
+    (client) => {
+      const expiryDate =
+        new Date(
+          client.serviceExpiryDate
         );
 
-        const clients =
-            await CtsClient.find({
-                serviceStatus:
-                    "active",
+      const diffTime =
+        expiryDate.getTime() -
+        today.getTime();
 
-                serviceExpiryDate: {
-                    $gte:
-                        today,
-
-                    $lte:
-                        nextFiveDays,
-                },
-            }).sort({
-                serviceExpiryDate: 1,
-            });
-
-        return clients.map(
-            (client) => {
-                const expiryDate =
-                    new Date(
-                        client.serviceExpiryDate
-                    );
-
-                const diffTime =
-                    expiryDate.getTime() -
-                    today.getTime();
-
-                const daysLeft =
-                    Math.ceil(
-                        diffTime /
-                        (
-                            1000 *
-                            60 *
-                            60 *
-                            24
-                        )
-                    );
-
-                return {
-                    ...client.toObject(),
-                    daysLeft,
-                };
-            }
+      const daysLeft =
+        Math.ceil(
+          diffTime /
+          (
+            1000 *
+            60 *
+            60 *
+            24
+          )
         );
-    };
+
+      return {
+        ...client.toObject(),
+        daysLeft,
+      };
+    }
+  );
+};
 
 // =====================================================
 // RENEW SERVICE
 // =====================================================
 
 const renewClientService = async ({
+  clientId,
+  serviceStartedDate,
+}) => {
+  const client =
+    await CtsClient.findOne({
+      clientId,
+    });
+
+  if (!client) {
+    const error =
+      new Error(
+        "CTS client not found"
+      );
+
+    error.statusCode = 404;
+
+    throw error;
+  }
+
+  const newStartDate =
+    new Date();
+
+  const serviceDates =
+    buildServiceDateFields(
+      newStartDate
+    );
+
+  const updatedClient =
+    await CtsClient.findOneAndUpdate(
+      {
         clientId,
-        serviceStartedDate,
-    }) => {
-        const client =
-            await CtsClient.findOne({
-                clientId,
-            });
+      },
+      {
+        serviceStatus:
+          "active",
 
-        if (!client) {
-            const error =
-                new Error(
-                    "CTS client not found"
-                );
+        renewalReminderShown:
+          false,
 
-            error.statusCode = 404;
+        ...serviceDates,
+      },
+      {
+        new: true,
+      }
+    );
 
-            throw error;
-        }
-
-        const newStartDate =
-            serviceStartedDate ||
-            client.serviceExpiryDate ||
-            new Date();
-
-        const serviceDates =
-            buildServiceDateFields(
-                newStartDate
-            );
-
-        const updatedClient =
-            await CtsClient.findOneAndUpdate(
-                {
-                    clientId,
-                },
-                {
-                    serviceStatus:
-                        "active",
-
-                    renewalReminderShown:
-                        false,
-
-                    ...serviceDates,
-                },
-                {
-                    new: true,
-                }
-            );
-
-        return updatedClient;
-    };
+  return updatedClient;
+};
 
 // =====================================================
 // STOP SERVICE
 // =====================================================
 
 const stopClientService = async (
-        clientId
-    ) => {
-        return CtsClient
-            .findOneAndUpdate(
-                {
-                    clientId,
-                },
-                {
-                    serviceStatus:
-                        "stopped",
+  clientId
+) => {
+  return CtsClient
+    .findOneAndUpdate(
+      {
+        clientId,
+      },
+      {
+        serviceStatus:
+          "stopped",
 
-                    "postingSettings.autoPostEnabled":
-                        false,
-                },
-                {
-                    new: true,
-                }
-            );
-    };
+        "postingSettings.autoPostEnabled":
+          false,
+      },
+      {
+        new: true,
+      }
+    );
+};
 
 module.exports = {
-    createClient,
-    getClients,
-    mapGoogleLocation,
-    updateClient,
-    deleteClient,
-    updateClientLoginStatus,
-    resetClientPassword,
-    getRenewalReminders,
-    renewClientService,
-    stopClientService,
+  createClient,
+  getClients,
+  mapGoogleLocation,
+  updateClient,
+  deleteClient,
+  updateClientLoginStatus,
+  resetClientPassword,
+  getRenewalReminders,
+  renewClientService,
+  stopClientService,
 };

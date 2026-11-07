@@ -4,7 +4,13 @@ const syncHistorySchema = new mongoose.Schema(
   {
     syncType: {
       type: String,
-      enum: ["manual", "weekly-auto"],
+
+      enum: [
+        "manual",
+        "weekly-auto",
+        "scheduled-auto",
+      ],
+
       default: "manual",
     },
 

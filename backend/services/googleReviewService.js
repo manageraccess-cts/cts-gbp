@@ -29,6 +29,31 @@ const syncGoogleReviewsForClient = async ({
   }
 
   // -----------------------------------------
+  // CHECK ACTIVE SUBSCRIPTION
+  // -----------------------------------------
+
+  if (
+    client.serviceStatus !==
+    "active"
+  ) {
+    throw new Error(
+      "Client service is not active"
+    );
+  }
+
+
+  if (
+    client.serviceExpiryDate &&
+    new Date(
+      client.serviceExpiryDate
+    ) < new Date()
+  ) {
+    throw new Error(
+      "Client service has expired"
+    );
+  }
+
+  // -----------------------------------------
   // CHECK REVIEW SERVICE
   // -----------------------------------------
 
@@ -247,15 +272,15 @@ const syncGoogleReviewsForClient = async ({
             reviewCreateTime:
               review.createTime
                 ? new Date(
-                    review.createTime
-                  )
+                  review.createTime
+                )
                 : null,
 
             reviewUpdateTime:
               review.updateTime
                 ? new Date(
-                    review.updateTime
-                  )
+                  review.updateTime
+                )
                 : null,
 
             googleReply: {
@@ -266,8 +291,8 @@ const syncGoogleReviewsForClient = async ({
               updateTime:
                 reviewReply.updateTime
                   ? new Date(
-                      reviewReply.updateTime
-                    )
+                    reviewReply.updateTime
+                  )
                   : null,
 
               state:
@@ -347,7 +372,7 @@ const syncGoogleReviewsForClient = async ({
   const unrepliedReviews =
     Math.max(
       totalSavedReviews -
-        repliedReviews,
+      repliedReviews,
       0
     );
 
@@ -397,6 +422,11 @@ const syncGoogleReviewsForClient = async ({
 
 const syncAllReviewManagementClients =
   async () => {
+
+    const now =
+      new Date();
+
+
     const clients =
       await CtsClient.find({
         clientStatus:
@@ -409,20 +439,53 @@ const syncAllReviewManagementClients =
           true,
 
         googleAccountName: {
-          $exists: true,
-          $ne: "",
+          $exists:
+            true,
+
+          $ne:
+            "",
         },
 
         googleLocationName: {
-          $exists: true,
-          $ne: "",
+          $exists:
+            true,
+
+          $ne:
+            "",
         },
 
         "services.reviewReplyManagement":
           true,
+
+
+        // -----------------------------------------
+        // ONLY ACTIVE / NON-EXPIRED SUBSCRIPTIONS
+        // -----------------------------------------
+
+        $or: [
+          {
+            serviceExpiryDate:
+              null,
+          },
+
+          {
+            serviceExpiryDate: {
+              $exists:
+                false,
+            },
+          },
+
+          {
+            serviceExpiryDate: {
+              $gte:
+                now,
+            },
+          },
+        ],
       })
         .sort({
-          businessName: 1,
+          businessName:
+            1,
         })
         .lean();
 
@@ -495,7 +558,7 @@ const syncAllReviewManagementClients =
         console.log(
           `Review sync failed: ${client.clientId}`,
           error.response?.data ||
-            error.message
+          error.message
         );
 
         results.push({

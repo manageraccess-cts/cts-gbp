@@ -590,28 +590,15 @@
   color: #354d69;
 
   cursor: pointer;
+
+  overflow: visible;
+
 }
 
 .admin-notification-button
 .admin-layout-svg {
   width: 19px;
   height: 19px;
-}
-
-.admin-notification-button span {
-  position: absolute;
-
-  top: 6px;
-  right: 7px;
-
-  width: 7px;
-  height: 7px;
-
-  border: 2px solid #ffffff;
-
-  border-radius: 50%;
-
-  background: #ee4765;
 }
 
 .admin-topbar-profile {
@@ -839,4 +826,663 @@
     justify-content:
       space-between;
   }
+}
+
+/* =========================================================
+   ADMIN TOPBAR - CLEAN VERSION
+========================================================= */
+
+.admin-topbar {
+  display: flex;
+  align-items: center;
+
+  min-height: 62px;
+
+  padding:
+    0
+    24px;
+
+  border-bottom:
+    1px solid
+    #e5ebf1;
+
+  background:
+    #ffffff;
+}
+
+
+/* Push admin controls to right */
+
+.admin-topbar-right {
+  margin-left: auto;
+
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+}
+
+
+/* =========================================================
+   DROPDOWN WRAPPER
+========================================================= */
+
+.admin-topbar-dropdown-wrap {
+  position: relative;
+}
+
+
+/* =========================================================
+   NOTIFICATION BUTTON
+========================================================= */
+
+.admin-notification-button {
+  position: relative;
+
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: none;
+
+  border-radius: 9px;
+
+  background: transparent;
+
+  color: #415a77;
+
+  cursor: pointer;
+}
+
+
+.admin-notification-button:hover {
+  background: #f2f6fa;
+}
+
+
+.admin-notification-button
+.admin-layout-svg {
+  width: 19px;
+  height: 19px;
+}
+
+
+/* =========================================================
+   ADMIN PROFILE BUTTON
+========================================================= */
+
+.admin-topbar-profile {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  padding:
+    5px
+    8px;
+
+  border: none;
+
+  border-radius: 10px;
+
+  background: transparent;
+
+  cursor: pointer;
+
+  font-family: inherit;
+}
+
+
+.admin-topbar-profile:hover {
+  background: #f5f8fb;
+}
+
+
+.admin-topbar-avatar {
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #234f85;
+
+  color: #ffffff;
+
+  font-size: 13px;
+  font-weight: 900;
+}
+
+
+.admin-topbar-user {
+  display: flex;
+  flex-direction: column;
+
+  align-items: flex-start;
+}
+
+
+.admin-topbar-user strong {
+  color: #17283f;
+
+  font-size: 11px;
+
+  font-weight: 900;
+}
+
+
+.admin-topbar-user span {
+  margin-top: 2px;
+
+  color: #8291a5;
+
+  font-size: 8.5px;
+}
+
+
+.admin-topbar-profile
+.admin-layout-svg {
+  width: 15px;
+  height: 15px;
+
+  color: #71839a;
+}
+
+
+/* =========================================================
+   NOTIFICATION DROPDOWN
+========================================================= */
+
+.admin-notification-dropdown {
+  position: absolute;
+
+  top: calc(100% + 10px);
+  right: 0;
+
+  width: 260px;
+
+  z-index: 100;
+
+  padding: 12px;
+
+  border:
+    1px solid
+    #dfe7ef;
+
+  border-radius: 12px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0
+    14px
+    35px
+    rgba(
+      25,
+      50,
+      80,
+      0.12
+    );
+}
+
+
+.admin-dropdown-title {
+  margin-bottom: 10px;
+
+  color: #17283f;
+
+  font-size: 11px;
+
+  font-weight: 900;
+}
+
+
+.admin-empty-notification {
+  padding:
+    18px
+    10px;
+
+  border-radius: 8px;
+
+  background: #f7f9fb;
+
+  color: #8795a7;
+
+  text-align: center;
+
+  font-size: 9px;
+}
+
+
+/* =========================================================
+   PROFILE DROPDOWN
+========================================================= */
+
+.admin-profile-dropdown {
+  position: absolute;
+
+  top: calc(100% + 10px);
+  right: 0;
+
+  width: 210px;
+
+  z-index: 100;
+
+  padding: 10px;
+
+  border:
+    1px solid
+    #dfe7ef;
+
+  border-radius: 12px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0
+    14px
+    35px
+    rgba(
+      25,
+      50,
+      80,
+      0.12
+    );
+}
+
+
+.admin-profile-dropdown-info {
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
+
+  padding:
+    8px
+    9px;
+}
+
+
+.admin-profile-dropdown-info strong {
+  color: #182a40;
+
+  font-size: 11px;
+}
+
+
+.admin-profile-dropdown-info span,
+.admin-profile-dropdown-info small {
+  color: #8391a3;
+
+  font-size: 8.5px;
+}
+
+
+.admin-profile-dropdown-divider {
+  height: 1px;
+
+  margin:
+    7px
+    0;
+
+  background: #e8edf2;
+}
+
+
+/* =========================================================
+   PROFILE LOGOUT
+========================================================= */
+
+.admin-profile-logout {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  min-height: 34px;
+
+  padding:
+    0
+    9px;
+
+  border: none;
+
+  border-radius: 8px;
+
+  background: transparent;
+
+  color: #d84b5f;
+
+  cursor: pointer;
+
+  font-family: inherit;
+
+  font-size: 9px;
+
+  font-weight: 850;
+}
+
+
+.admin-profile-logout:hover {
+  background: #fff1f3;
+}
+
+
+.admin-profile-logout
+.admin-layout-svg {
+  width: 15px;
+  height: 15px;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 700px) {
+
+  .admin-topbar {
+    padding:
+      0
+      14px;
+  }
+
+
+  .admin-topbar-user {
+    display: none;
+  }
+
+
+  .admin-topbar-profile {
+    padding: 3px;
+  }
+
+
+  .admin-profile-dropdown,
+  .admin-notification-dropdown {
+    right: 0;
+  }
+
+}
+
+/* =========================================================
+   SERVICE EXPIRY NOTIFICATION COUNT
+========================================================= */
+
+.admin-notification-button
+.admin-notification-count {
+  position: absolute;
+
+  top: -3px;
+  right: -4px;
+
+  min-width: 19px;
+  height: 19px;
+
+  padding: 0 5px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+
+  background: #ef4444;
+  color: #ffffff;
+
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+
+  white-space: nowrap;
+
+  box-sizing: border-box;
+
+  z-index: 10;
+}
+
+/* =========================================================
+   NOTIFICATION HEADER
+========================================================= */
+
+.admin-notification-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  padding: 13px 14px;
+
+  border-bottom: 1px solid #e7edf3;
+}
+
+
+.admin-notification-header > div {
+  display: flex;
+  flex-direction: column;
+
+  gap: 2px;
+}
+
+
+.admin-notification-header strong {
+  color: #182a40;
+
+  font-size: 11px;
+  font-weight: 900;
+}
+
+
+.admin-notification-header > div > span {
+  color: #8190a3;
+
+  font-size: 8px;
+}
+
+
+.admin-notification-total {
+  min-width: 25px;
+  height: 25px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 999px;
+
+  background: #edf6fd;
+
+  color: #187fc5;
+
+  font-size: 9px;
+  font-weight: 900;
+}
+
+
+/* =========================================================
+   NOTIFICATION LIST
+========================================================= */
+
+.admin-notification-list {
+  max-height: 340px;
+
+  overflow-y: auto;
+}
+
+
+.admin-expiry-notification {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 14px;
+
+  padding: 11px 13px;
+
+  border: none;
+  border-bottom: 1px solid #edf1f5;
+
+  background: #ffffff;
+
+  cursor: pointer;
+
+  font-family: inherit;
+
+  text-align: left;
+}
+
+
+.admin-expiry-notification:hover {
+  background: #f7fafc;
+}
+
+
+.admin-expiry-notification--urgent {
+  background: #fff7f7;
+}
+
+
+.admin-expiry-notification--urgent:hover {
+  background: #fff1f2;
+}
+
+
+/* BUSINESS */
+
+.admin-expiry-notification-main {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 2px;
+}
+
+
+.admin-expiry-notification-main strong {
+  overflow: hidden;
+
+  color: #172b42;
+
+  font-size: 10px;
+  font-weight: 900;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+
+.admin-expiry-notification-main span {
+  color: #6f8298;
+
+  font-size: 8px;
+}
+
+
+.admin-expiry-notification-main small {
+  color: #8997a8;
+
+  font-size: 8px;
+}
+
+
+/* DAYS LEFT */
+
+.admin-expiry-days {
+  flex-shrink: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+
+  gap: 1px;
+}
+
+
+.admin-expiry-days strong {
+  color: #cf791f;
+
+  font-size: 9px;
+  font-weight: 900;
+}
+
+
+.admin-expiry-notification--urgent
+.admin-expiry-days strong {
+  color: #d93d53;
+}
+
+
+.admin-expiry-days span {
+  color: #9aa5b3;
+
+  font-size: 7px;
+}
+
+
+/* EMPTY */
+
+.admin-notification-empty {
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+
+  padding: 25px 15px;
+
+  color: #8190a2;
+
+  text-align: center;
+
+  font-size: 9px;
+}
+
+
+.admin-notification-empty strong {
+  color: #53677e;
+
+  font-size: 10px;
+}
+
+
+/* VIEW ALL */
+
+.admin-notification-view-all {
+  width: 100%;
+
+  min-height: 38px;
+
+  border: none;
+  border-top: 1px solid #e8edf2;
+
+  background: #f8fafc;
+
+  color: #167ac2;
+
+  cursor: pointer;
+
+  font-family: inherit;
+
+  font-size: 9px;
+  font-weight: 900;
+}
+
+
+.admin-notification-view-all:hover {
+  background: #edf6fc;
 }

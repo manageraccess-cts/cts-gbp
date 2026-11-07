@@ -14,40 +14,52 @@ const {
 );
 
 
+// =====================================================
+// AUTOMATIC REPORT SYNC
+// Monday + Thursday at 9:00 AM IST
+// =====================================================
+
 const startReportSyncJob =
   () => {
+
     cron.schedule(
-      "0 9 * * 1",
+      "0 9 * * 1,4",
 
       async () => {
         try {
+
           const {
             year,
             month,
           } =
             getCurrentIndiaMonth();
 
+
           console.log(
-            "WEEKLY AUTO SYNC STARTED"
+            "SCHEDULED AUTO SYNC STARTED"
           );
+
 
           await syncAllMappedClients({
             year,
             month,
 
             syncType:
-              "weekly-auto",
+              "scheduled-auto",
 
             triggeredBy:
               "system-cron",
           });
 
+
           console.log(
-            "WEEKLY AUTO SYNC FINISHED"
+            "SCHEDULED AUTO SYNC FINISHED"
           );
+
         } catch (error) {
+
           console.log(
-            "WEEKLY AUTO SYNC FAILED:",
+            "SCHEDULED AUTO SYNC FAILED:",
             error.message
           );
         }
@@ -57,6 +69,11 @@ const startReportSyncJob =
         timezone:
           "Asia/Kolkata",
       }
+    );
+
+
+    console.log(
+      "Report sync scheduler active: Monday and Thursday at 9:00 AM IST"
     );
   };
 

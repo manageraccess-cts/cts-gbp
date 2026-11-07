@@ -89,7 +89,7 @@ const syncFullReportForClient =
         totalSavedKeywords,
       };
     } catch (
-      keywordError
+    keywordError
     ) {
       keywordResult = {
         success: false,
@@ -149,15 +149,52 @@ const syncAllMappedClients =
       });
 
     try {
-      const mappedClients =
-        await CtsClient.find({
-          apiConnected:
-            true,
+      const now =
+  new Date();
 
-          googleLocationId: {
-            $ne: "",
-          },
-        });
+
+const mappedClients =
+  await CtsClient.find({
+    clientStatus:
+      "active",
+
+    serviceStatus:
+      "active",
+
+    apiConnected:
+      true,
+
+    googleLocationId: {
+      $exists:
+        true,
+
+      $nin: [
+        "",
+        null,
+      ],
+    },
+
+    $or: [
+      {
+        serviceExpiryDate:
+          null,
+      },
+
+      {
+        serviceExpiryDate: {
+          $exists:
+            false,
+        },
+      },
+
+      {
+        serviceExpiryDate: {
+          $gte:
+            now,
+        },
+      },
+    ],
+  });
 
       const results = [];
 
@@ -181,14 +218,39 @@ const syncAllMappedClients =
               month,
             });
 
+
+          const fullSyncSuccess =
+            result.keywordResult
+              ?.success !== false;
+
+
           results.push({
-            success: true,
+            success:
+              fullSyncSuccess,
+
             ...result,
+
+            error:
+              fullSyncSuccess
+                ? undefined
+                : result
+                  .keywordResult
+                  ?.error,
           });
 
-          console.log(
-            `Synced successfully: ${client.clientId}`
-          );
+
+          if (fullSyncSuccess) {
+
+            console.log(
+              `Synced successfully: ${client.clientId}`
+            );
+
+          } else {
+
+            console.log(
+              `Performance synced but keyword sync failed: ${client.clientId}`
+            );
+          }
         } catch (error) {
           results.push({
             success: false,
@@ -311,9 +373,9 @@ const syncAllMappedClients =
             error:
               error.response?.data
                 ? JSON.stringify(
-                    error.response
-                      .data
-                  )
+                  error.response
+                    .data
+                )
                 : error.message,
           }
         );

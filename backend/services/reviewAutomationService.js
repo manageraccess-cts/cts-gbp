@@ -1,19 +1,18 @@
 const CtsClient = require("../models/CtsClient");
 const GoogleReview = require("../models/GoogleReview");
 const openai = require("../config/openaiClient");
-const { buildGoogleReviewReplyPrompt,} = require("./reviewReplyService");
-const {googleApiAgent,getConnectedOAuthClient,} = require("../config/googleClient");
-const {syncGoogleReviewsForClient,} = require("./googleReviewService");
-const {getReviewReplyHoldStatus,} = require("../utils/reviewUtils");
+const { buildGoogleReviewReplyPrompt, } = require("./reviewReplyService");
+const { googleApiAgent, getConnectedOAuthClient, } = require("../config/googleClient");
+const { syncGoogleReviewsForClient, } = require("./googleReviewService");
+const { getReviewReplyHoldStatus, } = require("../utils/reviewUtils");
 
-const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve,milliseconds));
+const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 // =====================================================
 // RETRY TEMPORARY GOOGLE / OPENAI FAILURES
 // =====================================================
 
-const isRetryableError = (error) => 
-  {
+const isRetryableError = (error) => {
   const status =
     Number(
       error?.response?.status ||
@@ -25,7 +24,7 @@ const isRetryableError = (error) =>
 
   if (
     [
-      408,429,500,502,503,504,
+      408, 429, 500, 502, 503, 504,
     ].includes(status)
   ) {
     return true;
@@ -182,12 +181,36 @@ const getTodayEligibleReviewClients =
     const today =
       getIndiaDayName(date);
 
+    const expiryReferenceDate =
+      new Date(date);
+
 
     const clients =
       await CtsClient.find({
         clientStatus: "active",
 
         serviceStatus: "active",
+
+        $or: [
+          {
+            serviceExpiryDate:
+              null,
+          },
+
+          {
+            serviceExpiryDate: {
+              $exists:
+                false,
+            },
+          },
+
+          {
+            serviceExpiryDate: {
+              $gte:
+                expiryReferenceDate,
+            },
+          },
+        ],
 
         apiConnected: true,
 
@@ -1647,16 +1670,16 @@ const postAutomaticReviewReplies =
 
 
         review.aiReply.status =
-  "posted";
+          "posted";
 
-review.aiReply.postedAt =
-  new Date();
+        review.aiReply.postedAt =
+          new Date();
 
-review.aiReply.replySource =
-  "automatic";
+        review.aiReply.replySource =
+          "automatic";
 
-review.aiReply.lastError =
-  "";
+        review.aiReply.lastError =
+          "";
 
 
         await review.save();
@@ -1752,7 +1775,7 @@ review.aiReply.lastError =
     };
   };
 
-  // =====================================================
+// =====================================================
 // RUN MANUAL REVIEW AUTOMATION FOR ONE CLIENT
 // =====================================================
 
@@ -1807,6 +1830,10 @@ const runManualReviewAutomationForClient =
       // 1. FIND SELECTED BUSINESS
       // -----------------------------------------
 
+      const expiryReferenceDate =
+        new Date(date);
+
+
       const client =
         await CtsClient.findOne({
           clientId,
@@ -1816,6 +1843,27 @@ const runManualReviewAutomationForClient =
 
           serviceStatus:
             "active",
+
+          $or: [
+            {
+              serviceExpiryDate:
+                null,
+            },
+
+            {
+              serviceExpiryDate: {
+                $exists:
+                  false,
+              },
+            },
+
+            {
+              serviceExpiryDate: {
+                $gte:
+                  expiryReferenceDate,
+              },
+            },
+          ],
 
           apiConnected:
             true,
@@ -1898,7 +1946,7 @@ const runManualReviewAutomationForClient =
 
       sixMonthsAgo.setMonth(
         sixMonthsAgo.getMonth() -
-          6
+        6
       );
 
       // -----------------------------------------
@@ -1943,7 +1991,7 @@ const runManualReviewAutomationForClient =
             String(
               review.googleReply
                 ?.comment ||
-                ""
+              ""
             ).trim()
           ) {
             skippedCount++;
@@ -1973,9 +2021,9 @@ const runManualReviewAutomationForClient =
             review
               .reviewCreateTime
               ? new Date(
-                  review
-                    .reviewCreateTime
-                )
+                review
+                  .reviewCreateTime
+              )
               : null;
 
           if (
@@ -2037,7 +2085,7 @@ const runManualReviewAutomationForClient =
           const rating =
             Number(
               review.ratingNumber ||
-                0
+              0
             );
 
           if (
@@ -2145,7 +2193,7 @@ const runManualReviewAutomationForClient =
 
           const retryFailedPost =
             aiStatus ===
-              "failed" &&
+            "failed" &&
             !!existingReplyText;
 
           if (
@@ -2221,7 +2269,7 @@ const runManualReviewAutomationForClient =
               String(
                 response
                   .output_text ||
-                  ""
+                ""
               ).trim();
 
             if (
@@ -2345,10 +2393,10 @@ const runManualReviewAutomationForClient =
                 .data
                 ?.updateTime
                 ? new Date(
-                    googleResponse
-                      .data
-                      .updateTime
-                  )
+                  googleResponse
+                    .data
+                    .updateTime
+                )
                 : new Date(),
 
             state:
@@ -2371,16 +2419,16 @@ const runManualReviewAutomationForClient =
           };
 
           review.aiReply.status =
-  "posted";
+            "posted";
 
-review.aiReply.postedAt =
-  new Date();
+          review.aiReply.postedAt =
+            new Date();
 
-review.aiReply.replySource =
-  "manual_bulk";
+          review.aiReply.replySource =
+            "manual_bulk";
 
-review.aiReply.lastError =
-  "";
+          review.aiReply.lastError =
+            "";
 
           review.lastSyncedAt =
             new Date();
@@ -2444,14 +2492,14 @@ review.aiReply.lastError =
               .lastError =
               error.response?.data
                 ? JSON.stringify(
-                    error.response
-                      .data
-                  )
+                  error.response
+                    .data
+                )
                 : error.message;
 
             await review.save();
           } catch (
-            saveError
+          saveError
           ) {
             console.log(
               "FAILED TO SAVE MANUAL REVIEW ERROR:",
