@@ -80,6 +80,17 @@ const ClientIcon = ({ type }) => {
       </>
     ),
 
+    workreport: (
+      <>
+        <path d="M4 19V5" />
+        <path d="M4 19h16" />
+        <path d="M8 16v-4" />
+        <path d="M12 16V8" />
+        <path d="M16 16v-7" />
+        <path d="M20 16V6" />
+      </>
+    ),
+
     support: (
       <>
         <path d="M4 12a8 8 0 0 1 16 0" />
@@ -197,6 +208,17 @@ const ClientLayout = ({ children }) => {
           label: "Daily Performance",
           icon: "daily",
           path: "/client/daily-performance",
+        },
+      ],
+    },
+
+    {
+      title: "Work & Reports",
+      items: [
+        {
+          label: "Work Report",
+          icon: "workreport",
+          path: "/client/work-report",
         },
       ],
     },

@@ -22,6 +22,7 @@ const performanceRoutes = require("./routes/performanceRoutes");
 const keywordRoutes = require("./routes/keywordRoutes");
 const syncRoutes = require("./routes/syncRoutes");
 const reportRoutes = require("./routes/reportRoutes");
+const workReportRoutes = require("./routes/workReportRoutes");
 const adminDashboardRoutes = require("./routes/adminDashboardRoutes");
 const {googleApiAgent, getConnectedOAuthClient,} = require("./config/googleClient");
 const openai = require("./config/openaiClient");
@@ -76,6 +77,7 @@ app.use(performanceRoutes);
 app.use(keywordRoutes);
 app.use(syncRoutes);
 app.use(reportRoutes);
+app.use(workReportRoutes);
 app.use(adminDashboardRoutes);
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 

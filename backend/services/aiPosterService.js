@@ -41,6 +41,604 @@ const {
   getPosterOverlaySvg,
 } = require("./posterService");
 
+// =====================================================
+// FULL AI POSTER MODE
+//
+// AI will generate the complete poster:
+// background + text + layout + visual styling.
+// Current overlay-based flow remains as fallback.
+// =====================================================
+
+const getAiPosterRenderMode =
+  () => {
+    const mode =
+      (
+        process.env
+          .AI_POSTER_RENDER_MODE ||
+        "structured_overlay"
+      )
+        .trim()
+        .toLowerCase();
+
+    return [
+      "full_ai",
+      "structured_overlay",
+    ].includes(mode)
+      ? mode
+      : "structured_overlay";
+  };
+
+const FULL_AI_POSTER_SCENES =
+{
+  beauty: [
+    "luxury nail salon service in progress with elegant manicure close-up and soft beauty lighting",
+    "premium beauty salon scene with polished hands, soft blush tones and elegant decor",
+    "nail art service close-up with refined feminine styling and premium salon ambience",
+    "soft editorial beauty setup with manicured hands and sophisticated pastel background",
+    "modern beauty studio scene with nail service and clean premium atmosphere",
+    "high-end salon close-up with stylish nail treatment and warm elegant lighting",
+    "beauty care poster scene with clean manicure visuals and graceful luxury mood",
+    "premium salon poster scene with feminine styling, soft textures and polished hands",
+    "nail extension or manicure service scene with beauty-focused composition and clean copy space",
+    "elegant salon promotional scene with hand care focus and subtle luxury styling",
+  ],
+
+  restaurant: [
+    "restaurant hero dish close-up with warm lighting and premium dining ambience",
+    "north indian food served on a table with restaurant interior softly visible in background",
+    "premium dining scene with plated food and elegant restaurant atmosphere",
+    "chef-style plating scene with rich food styling and clean promotional composition",
+    "restaurant interior with featured signature dish in the foreground",
+    "appetizing food close-up with warm golden lighting and premium dining mood",
+    "table dining scene with fresh food presentation and tasteful restaurant ambience",
+    "food poster scene with plated curry, breads and elegant serving style",
+    "casual fine dining promotional scene with dish focus and soft background blur",
+    "restaurant poster composition with delicious meal and welcoming ambience",
+  ],
+
+  medical: [
+    "modern diagnostic center scene with medical imaging equipment and clean healthcare ambience",
+    "professional healthcare scene with patient care and advanced medical scan setup",
+    "diagnostic clinic poster scene with MRI or imaging equipment in a premium hospital environment",
+    "modern medical facility interior with technician assisting patient during scan",
+    "clean healthcare poster scene with patient support and advanced imaging technology",
+    "hospital-grade diagnostic setup with calm environment and caring medical assistance",
+    "radiology or diagnostic scene with clean clinical environment and professional care",
+    "patient-friendly imaging center scene with modern equipment and warm lighting",
+    "advanced medical technology poster scene with patient and technician interaction",
+    "healthcare diagnostics promotional scene with premium clinic atmosphere",
+  ],
+
+  automotive: [
+    "professional auto repair workshop scene with mechanic handling vehicle component",
+    "garage service poster scene with tools, spare parts and technical repair focus",
+    "automotive service center scene with driveshaft or axle repair in progress",
+    "mechanic workshop with vehicle servicing and clean industrial composition",
+    "car repair or spare parts scene with expert mechanic and premium workshop ambience",
+    "professional garage poster scene with automotive maintenance and technical focus",
+    "vehicle service bay scene with mechanic inspecting parts and clean promotional layout",
+    "auto component repair close-up with workshop tools and realistic service environment",
+    "automotive poster scene with car maintenance action and structured industrial background",
+    "technical garage promotional scene with hands-on repair and clean copy space",
+  ],
+
+  interiors: [
+    "premium tiles or interiors showcase with stylish wall or floor design and elegant lighting",
+    "modern tile showroom scene with decorative textures and interior inspiration",
+    "bathroom or wall tile close-up with premium interior styling and soft lighting",
+    "interior decor poster scene with texture-rich tiles and clean showroom ambience",
+    "home improvement promotional scene with modern tiled wall and sophisticated styling",
+    "showroom-style ceramic tile composition with elegant decor and visual depth",
+    "interior materials poster scene with premium tile display and clean copy space",
+    "modern home surface design scene with tasteful interior styling",
+    "decorative tile inspiration scene with elegant textures and refined background",
+    "premium wall tile poster scene with showroom-quality styling",
+  ],
+
+  housing: [
+    "furnished studio room with modern furniture and premium rental lifestyle ambience",
+    "clean co-living or rental room scene with bed, study area and inviting lighting",
+    "modern interior accommodation poster scene with furnished room and lifestyle appeal",
+    "comfortable living space with work desk, bed and clean premium atmosphere",
+    "rental property promotional scene with elegant furnished room and warm tones",
+    "co-living poster scene with stylish room setup and cozy modern feel",
+    "interior room composition with functional furniture and welcoming residential mood",
+    "premium stay or studio poster scene with comfortable lifestyle presentation",
+    "furnished accommodation promotional scene with clean interior aesthetics",
+    "modern room showcase with practical furniture and polished ambience",
+  ],
+
+  general: [
+    "professional business promotional scene with clean commercial styling and realistic environment",
+    "modern branded poster scene with category-relevant setting and premium lighting",
+    "business service promotional poster scene with realistic subject and clean composition",
+    "attractive commercial poster setup with premium background and copy-friendly layout",
+    "professional advertising scene tailored to the business category with realistic details",
+    "clean modern promotional scene with business-relevant visuals and strong composition",
+    "brand-friendly marketing poster setup with realistic environment and premium finish",
+    "commercial poster background with category-focused subject and polished visual style",
+    "service-oriented promotional scene with attractive composition and clean branding feel",
+    "business poster scene with realistic environment, premium mood and clean structure",
+  ],
+};
+
+// =====================================================
+// FULL AI POSTER DESIGN VARIATIONS
+//
+// These control the overall poster composition.
+// Scene and layout are intentionally separate so
+// repeated businesses do not receive nearly identical
+// poster designs.
+// =====================================================
+
+const FULL_AI_POSTER_DESIGNS = [
+  {
+    id: "editorial_split",
+
+    direction: `
+Use an editorial split composition.
+
+Keep the main photographic subject on one side
+and create a clearly designed information area
+on the opposite side.
+
+Use strong headline hierarchy.
+
+The design should feel like a premium magazine advertisement.
+
+Do not use the standard left-column brochure layout
+unless the photograph naturally requires it.
+`,
+  },
+
+  {
+    id: "bottom_information_panel",
+
+    direction: `
+Use a full-bleed photographic composition.
+
+Keep the main image visually dominant.
+
+Place the primary marketing information inside
+a sophisticated information panel toward the lower
+portion of the poster.
+
+The panel may use a soft solid color, translucent
+treatment, or premium graphic shape.
+
+Keep the upper area visually clean.
+`,
+  },
+
+  {
+    id: "top_story_layout",
+
+    direction: `
+Use a strong top-led advertising composition.
+
+Place the business identity and headline in the
+upper portion of the poster.
+
+Allow the main photograph to dominate the middle
+and lower areas.
+
+Supporting information should be compact and
+well organised.
+
+Do not create a large left-side text column.
+`,
+  },
+
+  {
+    id: "floating_cards",
+
+    direction: `
+Use a modern photographic poster with small,
+well-designed information cards.
+
+The main photograph should remain dominant.
+
+Business name and headline should form one clear
+visual group.
+
+Use compact floating cards or badges for the
+supplied feature points.
+
+Do not overcrowd the image.
+`,
+  },
+
+  {
+    id: "bold_typography",
+
+    direction: `
+Use bold advertising typography integrated with
+the photograph.
+
+Make the headline an important visual element.
+
+Use large typography with strong hierarchy while
+keeping the important photographic subject visible.
+
+Supporting information should remain small,
+clean and secondary.
+
+Avoid a traditional brochure-style text column.
+`,
+  },
+
+  {
+    id: "premium_minimal",
+
+    direction: `
+Create a premium minimal poster.
+
+Use generous negative space.
+
+Show only the most important marketing information
+with elegant typography and restrained graphic
+elements.
+
+The image should feel sophisticated and uncluttered.
+
+Use subtle premium accents rather than many boxes.
+`,
+  },
+
+  {
+    id: "asymmetric_magazine",
+
+    direction: `
+Use an asymmetrical magazine-style composition.
+
+Create an intentionally off-centre layout with
+interesting visual balance.
+
+Business name, headline, supporting information
+and location should feel editorial rather than
+template-based.
+
+Avoid perfectly stacked left-aligned sections.
+`,
+  },
+
+  {
+    id: "framed_campaign",
+
+    direction: `
+Create a polished campaign poster using a tasteful
+frame or graphic border system.
+
+Keep the photograph integrated inside the design.
+
+Use a distinctive headline treatment and compact
+supporting information.
+
+The poster should feel like a branded advertising
+campaign rather than a basic social post.
+`,
+  },
+
+  {
+    id: "graphic_shapes",
+
+    direction: `
+Use modern graphic shapes integrated with the
+photographic scene.
+
+Use curves, color blocks, soft geometric forms,
+or layered shapes to create visual movement.
+
+Place text naturally within those graphic regions.
+
+Do not cover important people, products, rooms,
+food, vehicles or equipment.
+`,
+  },
+
+  {
+    id: "photo_first",
+
+    direction: `
+Use a highly photographic composition.
+
+Let the business scene occupy most of the poster.
+
+Keep text concise and strategically positioned
+around available negative space.
+
+Use elegant small supporting elements and allow
+the visual itself to sell the business.
+
+Avoid large permanent side panels.
+`,
+  },
+];
+
+const normalizeFullAiSceneCategory =
+  (
+    categoryValue = ""
+  ) => {
+    const value =
+      String(
+        categoryValue || ""
+      )
+        .trim()
+        .toLowerCase();
+
+    // =====================================================
+    // BEAUTY / SALON / SPA
+    // =====================================================
+
+    if (
+      value.includes("nail") ||
+      value.includes("salon") ||
+      value.includes("beauty") ||
+      value.includes("spa") ||
+      value.includes("makeup") ||
+      value.includes("parlour")
+    ) {
+      return "beauty";
+    }
+
+    // =====================================================
+    // RESTAURANT / FOOD
+    // =====================================================
+
+    if (
+      value.includes("restaurant") ||
+      value.includes("cafe") ||
+      value.includes("food") ||
+      value.includes("bakery") ||
+      value.includes("catering") ||
+      value.includes("kitchen")
+    ) {
+      return "restaurant";
+    }
+
+    // =====================================================
+    // MEDICAL / HEALTHCARE
+    // =====================================================
+
+    if (
+      value.includes("clinic") ||
+      value.includes("hospital") ||
+      value.includes("medical") ||
+      value.includes("diagnostic") ||
+      value.includes("radiology") ||
+      value.includes("imaging") ||
+      value.includes("health") ||
+      value.includes("physiotherapy") ||
+      value.includes("dental") ||
+      value.includes("dentist")
+    ) {
+      return "medical";
+    }
+
+    // =====================================================
+    // AUTOMOTIVE
+    // =====================================================
+
+    if (
+      value.includes("car") ||
+      value.includes("auto") ||
+      value.includes("garage") ||
+      value.includes("vehicle") ||
+      value.includes("mechanic") ||
+      value.includes("driveshaft") ||
+      value.includes("axle") ||
+      value.includes("steering") ||
+      value.includes("motorcycle") ||
+      value.includes("bike")
+    ) {
+      return "automotive";
+    }
+
+    // =====================================================
+    // INTERIORS / TILES / FURNITURE
+    // =====================================================
+
+    if (
+      value.includes("tile") ||
+      value.includes("interior") ||
+      value.includes("furniture") ||
+      value.includes("curtain") ||
+      value.includes("blind") ||
+      value.includes("furnishing") ||
+      value.includes("decor") ||
+      value.includes("home improvement")
+    ) {
+      return "interiors";
+    }
+
+    // =====================================================
+    // PG / COLIVING / ACCOMMODATION
+    // =====================================================
+
+    if (
+      value.includes("pg") ||
+      value.includes("paying guest") ||
+      value.includes("hostel") ||
+      value.includes("coliving") ||
+      value.includes("co-living") ||
+      value.includes("co living") ||
+      value.includes("accommodation") ||
+      value.includes("lodging") ||
+      value.includes("guest house")
+    ) {
+      return "housing";
+    }
+
+    return "general";
+  };
+
+const pickFullAiPosterScene =
+  (
+    categoryGroup = "",
+    variantIndex = 0
+  ) => {
+    const key =
+      normalizeFullAiSceneCategory(
+        categoryGroup
+      );
+
+    const scenes =
+      FULL_AI_POSTER_SCENES[
+      key
+      ] ||
+      FULL_AI_POSTER_SCENES
+        .general;
+
+    const safeIndex =
+      Math.abs(
+        Number(
+          variantIndex
+        ) || 0
+      ) %
+      scenes.length;
+
+    return scenes[
+      safeIndex
+    ];
+  };
+
+const pickFullAiPosterDesign =
+  (
+    variantIndex = 0
+  ) => {
+    const safeIndex =
+      Math.abs(
+        Number(
+          variantIndex
+        ) || 0
+      ) %
+      FULL_AI_POSTER_DESIGNS
+        .length;
+
+    return FULL_AI_POSTER_DESIGNS[
+      safeIndex
+    ];
+  };
+
+const buildFullAiPosterPrompt =
+  ({
+    businessName = "",
+    categoryLabel = "",
+    locationText = "",
+    headline = "",
+    subheading = "",
+    description = "",
+    features = [],
+
+    generatedScene = "",
+    backgroundScene = "",
+    scenePrompt = "",
+    noRepeatReason = "",
+
+    designDirection = "",
+    accentColor = "blue",
+  }) => {
+    const cleanFeatures =
+      Array.isArray(features)
+        ? features
+          .map((item) =>
+            String(
+              item || ""
+            ).trim()
+          )
+          .filter(Boolean)
+          .slice(0, 4)
+        : [];
+
+    const featureLines =
+      cleanFeatures.length
+        ? cleanFeatures
+          .map(
+            (
+              item,
+              index
+            ) =>
+              `${index + 1}. ${item}`
+          )
+          .join("\n")
+        : "No feature points supplied. Do not invent any.";
+
+    return `
+Create a complete final 1:1 promotional poster for a local business.
+
+IMPORTANT:
+- Generate the entire poster as one complete design.
+- Do NOT rely on a separate overlay template.
+- Render all poster text directly inside the image.
+- Spell the text correctly and clearly.
+- Keep all text fully visible inside the canvas.
+- Use clean hierarchy, balanced spacing, and attractive poster composition.
+- Avoid clutter, random floating text, or cropped text.
+- Make it look like a real marketing poster.
+
+BUSINESS DETAILS:
+Business Name: ${businessName}
+Category: ${categoryLabel}
+Location: ${locationText}
+
+POSTER COPY:
+Headline: ${headline}
+Subheading: ${subheading}
+Description: ${description}
+
+FEATURE POINTS:
+${featureLines}
+
+PRIMARY VISUAL SCENE:
+${generatedScene || "Use a category-relevant realistic business scene."}
+
+BACKGROUND / CONTEXT:
+${backgroundScene || "Use an appropriate realistic environment for this business."}
+
+SECONDARY SCENE VARIATION:
+${scenePrompt}
+
+ANTI-REPETITION INSTRUCTION:
+${noRepeatReason || "Create a visibly different composition from a typical generic business poster."}
+
+CRITICAL SCENE RULES:
+- The PRIMARY VISUAL SCENE has the highest priority.
+- Follow the specific people, activities, objects, environment and camera direction described there.
+- The SECONDARY SCENE VARIATION is only for additional creative variation.
+- Never replace the primary scene with a generic category image.
+- If the primary scene describes people, show those people.
+- If it describes a specific activity, clearly show that activity.
+- If it describes a specific number or type of important objects, preserve them where practical.
+- Do not default to an empty room when the supplied scene describes residents or human activity.
+- Do not default to a generic product shot when a specific service interaction is supplied.
+- Follow the anti-repetition instruction and visibly avoid the previously used concepts mentioned there.
+- Do not invent amenities, services, facilities, products or offers.
+
+DESIGN / LAYOUT DIRECTION:
+${designDirection}
+
+IMPORTANT VARIATION RULE:
+- Follow this layout direction clearly.
+- Do not default to the same left-side information column.
+- Do not make every poster look like the same brochure template.
+- The composition should visibly differ from previous posters for the same business.
+
+DESIGN DIRECTION:
+- Square poster, 1:1 ratio.
+- Professional promotional poster style.
+- Category-relevant realistic scene.
+- Use a strong but clean visual hierarchy.
+- Use accent color touches in ${accentColor}.
+- Show business name clearly.
+- Show headline prominently.
+- Show subheading and short description in a readable way.
+- Show supplied feature points only when they are available.
+- Never invent services, offers, facilities, prices, claims, or feature points.
+- Show the location clearly near the bottom or in a clean position.
+- Make the overall layout feel polished, readable, and social-media ready.
+`;
+  };
+
 
 // =====================================================
 // AI DYNAMIC POSTER PLACEMENT ANALYSIS
@@ -115,11 +713,10 @@ Business Category:
 ${generatedPost.businessCategory || "-"}
 
 Business Name:
-${
-  content.posterBusinessName ||
-  generatedPost.businessName ||
-  "-"
-}
+${content.posterBusinessName ||
+      generatedPost.businessName ||
+      "-"
+      }
 
 Headline:
 ${content.headline || "-"}
@@ -131,22 +728,20 @@ Supporting Poster Text:
 ${content.posterText || "-"}
 
 Feature Points:
-${
-  Array.isArray(
-    content.featurePoints
-  )
-    ? content.featurePoints.join(
-        " | "
+${Array.isArray(
+        content.featurePoints
       )
-    : "-"
-}
+        ? content.featurePoints.join(
+          " | "
+        )
+        : "-"
+      }
 
 Location:
-${
-  content.posterLocation ||
-  generatedPost.businessLocation ||
-  "-"
-}
+${content.posterLocation ||
+      generatedPost.businessLocation ||
+      "-"
+      }
 
 Creative Family:
 ${content.designFamily || "-"}
@@ -501,7 +1096,7 @@ Return exactly:
                     `data:image/png;base64,${imageBase64}`,
 
                   detail:
-                    "high",
+                    "auto",
                 },
               ],
             },
@@ -808,8 +1403,8 @@ const generateAiContentForClient =
         attempt === 1
           ? ""
           : buildDuplicateCaptionRetryInstruction(
-              duplicateCaptionIssue
-            );
+            duplicateCaptionIssue
+          );
 
       const response =
         await openai.responses.create({
@@ -882,10 +1477,9 @@ const generateAiContentForClient =
         });
 
       aiContent.noRepeatReason =
-        `${
-          aiContent
-            .noRepeatReason ||
-          ""
+        `${aiContent
+          .noRepeatReason ||
+        ""
         } Backend detected similarity with a previous caption and rebuilt the caption using a fresh local SEO structure.`;
     }
 
@@ -1028,8 +1622,8 @@ const generateAiContentForClient =
                 .featurePoints
             )
               ? aiContent
-                  .featurePoints
-                  .slice(0, 4)
+                .featurePoints
+                .slice(0, 4)
               : [],
 
           caption:
@@ -1045,7 +1639,7 @@ const generateAiContentForClient =
               aiContent.hashtags
             )
               ? aiContent
-                  .hashtags
+                .hashtags
               : [],
 
           imagePrompt:
@@ -1066,35 +1660,35 @@ const generateAiContentForClient =
           generatedBy ||
           "admin",
 
-          ...(postType === "weekly-auto" &&
-automation
-  ? {
-      automation: {
-        weekKey:
-          automation.weekKey ||
-          "",
+        ...(postType === "weekly-auto" &&
+          automation
+          ? {
+            automation: {
+              weekKey:
+                automation.weekKey ||
+                "",
 
-        monthKey:
-          automation.monthKey ||
-          "",
+              monthKey:
+                automation.monthKey ||
+                "",
 
-        scheduledDateKey:
-          automation.scheduledDateKey ||
-          "",
+              scheduledDateKey:
+                automation.scheduledDateKey ||
+                "",
 
-        scheduledDay:
-          automation.scheduledDay ||
-          "",
+              scheduledDay:
+                automation.scheduledDay ||
+                "",
 
-        startedAt:
-          automation.startedAt ||
-          new Date(),
+              startedAt:
+                automation.startedAt ||
+                new Date(),
 
-        completedAt:
-          null,
-      },
-    }
-  : {}),
+              completedAt:
+                null,
+            },
+          }
+          : {}),
       });
 
     return {
@@ -1226,6 +1820,36 @@ const generatePosterForPost =
       );
     }
 
+    // =====================================================
+    // POSTER VARIATION INDEX
+    //
+    // Count previously generated posters for this client.
+    // This makes scene/layout selection deterministic
+    // and avoids repeating the same design immediately.
+    // =====================================================
+
+    const previousPosterCount =
+      await GeneratedPost.countDocuments({
+        clientId:
+          generatedPost.clientId,
+
+        _id: {
+          $ne:
+            generatedPost._id,
+        },
+
+        "poster.generatedAt": {
+          $ne: null,
+        },
+      });
+
+
+    console.log(
+      "FULL AI PREVIOUS POSTER COUNT:",
+      generatedPost.clientId,
+      previousPosterCount
+    );
+
     const visualProfile =
       resolveBusinessVisualProfile(
         client
@@ -1237,127 +1861,397 @@ const generatePosterForPost =
       visualProfile
     );
 
-    const imagePrompt =
-      buildAiPosterBackgroundPrompt(
-        generatedPost,
-        client
-      );
+    // =====================================================
+    // POSTER RENDER MODE
+    //
+    // full_ai:
+    // AI creates the complete poster including:
+    // image + text + layout.
+    //
+    // structured_overlay:
+    // Existing background + SVG overlay.
+    //
+    // If full_ai fails, structured_overlay is used
+    // automatically as fallback.
+    // =====================================================
 
-    const imageResponse =
-      await openai.images.generate({
-        model:
-          process.env
-            .OPENAI_IMAGE_MODEL ||
-          "gpt-image-2",
+    const renderMode =
+      getAiPosterRenderMode();
 
-        prompt:
-          imagePrompt,
+    let usedFullAiPoster =
+      false;
 
-        size:
-          "1024x1024",
+    let layoutAnalysis =
+      null;
 
-        quality:
-          "high",
 
-        background:
-          "opaque",
+    // =====================================================
+    // FULL AI POSTER
+    // =====================================================
 
-        output_format:
-          "png",
+    if (
+      renderMode === "full_ai"
+    ) {
+      try {
+        const content =
+          generatedPost.content ||
+          {};
 
-        n:
-          1,
-      });
 
-    const imageBase64 =
-      imageResponse
-        .data?.[0]
-        ?.b64_json;
+        const sceneIndex =
+          previousPosterCount;
 
-    if (!imageBase64) {
-      throw new Error(
-        "AI image generation did not return image data"
-      );
+
+        const designIndex =
+          previousPosterCount * 3;
+
+
+        const scenePrompt =
+          pickFullAiPosterScene(
+            generatedPost
+              .businessCategory ||
+            "general",
+
+            sceneIndex
+          );
+
+
+        const selectedDesign =
+          pickFullAiPosterDesign(
+            designIndex
+          );
+
+
+        const fullPosterPrompt =
+          buildFullAiPosterPrompt({
+            businessName:
+              content
+                .posterBusinessName ||
+              generatedPost
+                .businessName ||
+              client
+                .businessName ||
+              "",
+
+            categoryLabel:
+              generatedPost
+                .businessCategory ||
+              client
+                .businessCategory ||
+              "",
+
+            locationText:
+              content
+                .posterLocation ||
+              generatedPost
+                .businessLocation ||
+              client
+                .businessLocation ||
+              "",
+
+            headline:
+              content.headline ||
+              "",
+
+            subheading:
+              content
+                .posterSubheading ||
+              "",
+
+            description:
+              content
+                .posterText ||
+              "",
+
+            features:
+              Array.isArray(
+                content
+                  .featurePoints
+              )
+                ? content
+                  .featurePoints
+                : [],
+
+            generatedScene:
+              content
+                .visualScene ||
+              "",
+
+            backgroundScene:
+              content
+                .backgroundScene ||
+              "",
+
+            noRepeatReason:
+              content
+                .noRepeatReason ||
+              "",
+
+            scenePrompt,
+
+            designDirection:
+              selectedDesign
+                .direction,
+
+            accentColor:
+              content
+                .colorPalette ||
+              "category-appropriate tones",
+          });
+
+
+        console.log(
+          "FULL AI POSTER MODE:",
+          generatedPost.clientId
+        );
+
+        console.log(
+          "FULL AI POSTER SCENE:",
+          scenePrompt
+        );
+        console.log(
+          "FULL AI POSTER DESIGN:",
+          selectedDesign.id
+        );
+
+
+        const fullPosterResponse =
+          await openai.images.generate({
+            model:
+              process.env
+                .OPENAI_IMAGE_MODEL ||
+              "gpt-image-2",
+
+            prompt:
+              fullPosterPrompt,
+
+            size:
+              "1024x1024",
+
+            quality:
+              "low",
+
+            background:
+              "opaque",
+
+            output_format:
+              "png",
+
+            n:
+              1,
+          });
+
+
+        const fullPosterBase64 =
+          fullPosterResponse
+            .data?.[0]
+            ?.b64_json;
+
+
+        if (
+          !fullPosterBase64
+        ) {
+          throw new Error(
+            "Full AI poster generation did not return image data"
+          );
+        }
+
+
+        const fullPosterBuffer =
+          Buffer.from(
+            fullPosterBase64,
+            "base64"
+          );
+
+
+        await sharp(
+          fullPosterBuffer
+        )
+          .resize(
+            1080,
+            1080,
+            {
+              fit: "cover",
+            }
+          )
+          .png()
+          .toFile(
+            finalPath
+          );
+
+
+        usedFullAiPoster =
+          true;
+
+
+        console.log(
+          "FULL AI POSTER GENERATED:",
+          generatedPost.clientId
+        );
+      } catch (
+      fullAiError
+      ) {
+        console.log(
+          "FULL AI POSTER FAILED:",
+          generatedPost.clientId,
+          fullAiError.message
+        );
+
+        console.log(
+          "USING STRUCTURED OVERLAY FALLBACK"
+        );
+
+        usedFullAiPoster =
+          false;
+      }
     }
 
-    const aiBackgroundBuffer =
-      Buffer.from(
-        imageBase64,
-        "base64"
-      );
-
-    await sharp(
-      aiBackgroundBuffer
-    )
-      .resize(
-        1080,
-        1080,
-        {
-          fit: "cover",
-        }
-      )
-      .png()
-      .toFile(
-        backgroundPath
-      );
 
     // =====================================================
-    // ANALYZE ACTUAL GENERATED IMAGE
+    // STRUCTURED OVERLAY FALLBACK
     // =====================================================
 
-    const layoutAnalysis =
-      await analyzePosterImageAndPlanLayout({
-        imageBase64,
-        generatedPost,
-      });
-
-    console.log(
-      "DYNAMIC POSTER LAYOUT ANALYSIS:",
-      generatedPost.clientId,
-      layoutAnalysis
-    );
-
-    generatedPost
-      .content
-      .layoutTemplate =
-      "";
-
-    generatedPost.markModified(
-      "content"
-    );
-
-    // =====================================================
-    // CREATE EXACT SVG TEXT OVERLAY
-    // =====================================================
-
-    const overlaySvg =
-      getPosterOverlaySvg({
-        post:
+    if (
+      !usedFullAiPoster
+    ) {
+      const imagePrompt =
+        buildAiPosterBackgroundPrompt(
           generatedPost,
+          client
+        );
 
-        layoutPlan:
-          layoutAnalysis
-            .layoutPlan,
-      });
 
-    await sharp(
-      backgroundPath
-    )
-      .composite([
-        {
-          input:
-            Buffer.from(
-              overlaySvg
-            ),
+      const imageResponse =
+        await openai.images.generate({
+          model:
+            process.env
+              .OPENAI_IMAGE_MODEL ||
+            "gpt-image-2",
 
-          top: 0,
-          left: 0,
-        },
-      ])
-      .png()
-      .toFile(
-        finalPath
+          prompt:
+            imagePrompt,
+
+          size:
+            "1024x1024",
+
+          quality:
+            "low",
+
+          background:
+            "opaque",
+
+          output_format:
+            "png",
+
+          n:
+            1,
+        });
+
+
+      const imageBase64 =
+        imageResponse
+          .data?.[0]
+          ?.b64_json;
+
+
+      if (
+        !imageBase64
+      ) {
+        throw new Error(
+          "AI image generation did not return image data"
+        );
+      }
+
+
+      const aiBackgroundBuffer =
+        Buffer.from(
+          imageBase64,
+          "base64"
+        );
+
+
+      await sharp(
+        aiBackgroundBuffer
+      )
+        .resize(
+          1080,
+          1080,
+          {
+            fit: "cover",
+          }
+        )
+        .png()
+        .toFile(
+          backgroundPath
+        );
+
+
+      // =====================================================
+      // ANALYZE GENERATED BACKGROUND
+      // =====================================================
+
+      layoutAnalysis =
+        await analyzePosterImageAndPlanLayout({
+          imageBase64,
+          generatedPost,
+        });
+
+
+      console.log(
+        "DYNAMIC POSTER LAYOUT ANALYSIS:",
+        generatedPost.clientId,
+        layoutAnalysis
       );
+
+
+      generatedPost
+        .content
+        .layoutTemplate =
+        "";
+
+
+      generatedPost.markModified(
+        "content"
+      );
+
+
+      // =====================================================
+      // APPLY EXISTING SVG OVERLAY
+      // =====================================================
+
+      const overlaySvg =
+        getPosterOverlaySvg({
+          post:
+            generatedPost,
+
+          layoutPlan:
+            layoutAnalysis
+              .layoutPlan,
+        });
+
+
+      await sharp(
+        backgroundPath
+      )
+        .composite([
+          {
+            input:
+              Buffer.from(
+                overlaySvg
+              ),
+
+            top:
+              0,
+
+            left:
+              0,
+          },
+        ])
+        .png()
+        .toFile(
+          finalPath
+        );
+    }
 
     const backendPublicUrl =
       (
@@ -1381,6 +2275,9 @@ const generatePosterForPost =
 
       publicUrl,
 
+      generatedAt:
+        new Date(),
+
       layoutPlan:
         layoutAnalysis,
     };
@@ -1400,7 +2297,14 @@ const generatePosterForPost =
         publicUrl,
 
       backgroundUrl:
-        `${backendPublicUrl}/uploads/posts/${backgroundFileName}`,
+        usedFullAiPoster
+          ? null
+          : `${backendPublicUrl}/uploads/posts/${backgroundFileName}`,
+
+      renderMode:
+        usedFullAiPoster
+          ? "full_ai"
+          : "structured_overlay",
 
       layoutAnalysis,
     };
@@ -1485,8 +2389,8 @@ const publishGeneratedPostToGoogle =
           content.hashtags
         )
           ? content
-              .hashtags
-              .join(" ")
+            .hashtags
+            .join(" ")
           : "";
 
       const summary =
@@ -1502,9 +2406,9 @@ const publishGeneratedPostToGoogle =
       const safeSummary =
         summary.length > 1400
           ? `${summary.slice(
-              0,
-              1397
-            )}...`
+            0,
+            1397
+          )}...`
           : summary;
 
       const postBody = {
@@ -1563,9 +2467,9 @@ const publishGeneratedPostToGoogle =
 
       if (
         googleState ===
-          "LIVE" ||
+        "LIVE" ||
         googleState ===
-          "RECURRING"
+        "RECURRING"
       ) {
         appStatus =
           "posted_to_google";
@@ -1583,31 +2487,31 @@ const publishGeneratedPostToGoogle =
         appStatus;
 
       generatedPost.googlePost =
-        {
-          postName:
-            response
-              .data
-              .name ||
-            "",
+      {
+        postName:
+          response
+            .data
+            .name ||
+          "",
 
-          state:
-            googleState,
+        state:
+          googleState,
 
-          searchUrl:
-            response
-              .data
-              .searchUrl ||
-            "",
+        searchUrl:
+          response
+            .data
+            .searchUrl ||
+          "",
 
-          response:
-            response.data,
+        response:
+          response.data,
 
-          postedAt:
-            new Date(),
+        postedAt:
+          new Date(),
 
-          lastCheckedAt:
-            new Date(),
-        };
+        lastCheckedAt:
+          new Date(),
+      };
 
       generatedPost.error =
         "";
@@ -1624,8 +2528,8 @@ const publishGeneratedPostToGoogle =
       const errorMessage =
         error.response?.data
           ? JSON.stringify(
-              error.response.data
-            )
+            error.response.data
+          )
           : error.message;
 
       generatedPost.status =

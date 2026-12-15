@@ -1,0 +1,1758 @@
+/* =========================================================
+   CLIENT WORK REPORT
+   CLEAN / MINIMAL DASHBOARD
+========================================================= */
+
+.client-work-report-page {
+  width: 100%;
+  padding-bottom: 32px;
+  color: #0f172a;
+}
+
+
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
+.client-work-report-page .client-page-header {
+  margin-bottom: 14px;
+}
+
+.client-work-report-page .client-page-header span {
+  display: inline-flex;
+  align-items: center;
+
+  margin-bottom: 5px;
+  padding: 0;
+
+  background: transparent;
+
+  color: #64748b;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.client-work-report-page .client-page-header h1 {
+  margin: 0;
+
+  color: #0f172a;
+
+  font-size: 34px;
+  line-height: 1.05;
+
+  font-weight: 800;
+
+  letter-spacing: -0.04em;
+}
+
+.client-work-report-page .client-page-header p {
+  max-width: 900px;
+
+  margin: 6px 0 0;
+
+  color: #64748b;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+
+/* =========================================================
+   FILTER CARD
+========================================================= */
+
+.work-report-filter-card {
+  margin-bottom: 16px;
+
+  padding: 14px 18px;
+
+  background: #ffffff;
+
+  border: 1px solid #dbe3ee;
+  border-radius: 16px;
+
+  box-shadow:
+    0 4px 14px rgba(15, 23, 42, 0.035);
+}
+
+
+/* Hide large heading area inside filter */
+
+.work-report-filter-heading {
+  display: none;
+}
+
+
+/* =========================================================
+   FILTER GRID
+========================================================= */
+
+.work-report-filter-grid {
+  display: grid;
+
+  grid-template-columns:
+    minmax(220px, 1.3fr)
+    minmax(160px, 0.9fr)
+    minmax(120px, 0.65fr)
+    minmax(190px, 1fr)
+    auto;
+
+  gap: 14px;
+
+  align-items: end;
+}
+
+
+.work-report-field {
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+
+  min-width: 0;
+}
+
+
+.work-report-field label {
+  color: #475569;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  letter-spacing: 0.03em;
+
+  text-transform: uppercase;
+}
+
+
+.work-report-field select,
+.work-report-field input {
+  width: 100%;
+  height: 42px;
+
+  padding: 0 13px;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 11px;
+
+  background: #ffffff;
+
+  color: #0f172a;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+
+.work-report-field select:hover,
+.work-report-field input:hover {
+  border-color: #94a3b8;
+}
+
+
+.work-report-field select:focus,
+.work-report-field input:focus {
+  border-color: #3b82f6;
+
+  box-shadow:
+    0 0 0 3px
+    rgba(59, 130, 246, 0.1);
+}
+
+
+/* =========================================================
+   LOAD REPORT BUTTON
+========================================================= */
+
+.work-report-load-btn {
+  height: 42px;
+
+  padding: 0 22px;
+
+  border: none;
+  border-radius: 11px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #1687e8,
+      #0873db
+    );
+
+  color: #ffffff;
+
+  font-size: 12px;
+  font-weight: 800;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 5px 14px
+    rgba(37, 99, 235, 0.17);
+
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+
+.work-report-load-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 7px 18px
+    rgba(37, 99, 235, 0.22);
+}
+
+
+.work-report-load-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* =========================================================
+   WORK SUMMARY
+========================================================= */
+
+.work-report-summary-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      4,
+      minmax(0, 1fr)
+    );
+
+  gap: 12px;
+
+  margin-bottom: 16px;
+}
+
+
+.work-report-summary-card {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  gap: 13px;
+
+  min-width: 0;
+
+  padding: 14px 16px;
+
+  overflow: hidden;
+
+  border: 1px solid #dbe3ee;
+  border-radius: 15px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 4px 14px
+    rgba(15, 23, 42, 0.035);
+}
+
+
+/* Remove decorative circles */
+
+.work-report-summary-card::after {
+  display: none;
+}
+
+
+/* =========================================================
+   SUMMARY ICONS
+========================================================= */
+
+.work-report-summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 40px;
+  height: 40px;
+
+  border-radius: 11px;
+
+  font-size: 17px;
+  font-weight: 900;
+}
+
+
+.work-report-summary-card.total
+.work-report-summary-icon {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+
+.work-report-summary-card.poster
+.work-report-summary-icon {
+  background: #ecfdf5;
+  color: #16a34a;
+}
+
+
+.work-report-summary-card.post
+.work-report-summary-icon {
+  background: #eff6ff;
+  color: #0284c7;
+}
+
+
+.work-report-summary-card.review
+.work-report-summary-icon {
+  background: #fff7ed;
+  color: #f59e0b;
+}
+
+
+/* =========================================================
+   SUMMARY TEXT
+========================================================= */
+
+.work-report-summary-card span {
+  display: block;
+
+  margin-bottom: 1px;
+
+  color: #64748b;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+
+.work-report-summary-card strong {
+  display: block;
+
+  color: #0f172a;
+
+  font-size: 24px;
+  line-height: 1;
+
+  font-weight: 800;
+
+  letter-spacing: -0.035em;
+}
+
+
+.work-report-summary-card p {
+  margin: 4px 0 0;
+
+  color: #94a3b8;
+
+  font-size: 10px;
+  font-weight: 600;
+}
+
+
+/* =========================================================
+   PERFORMANCE SECTION
+========================================================= */
+
+.work-report-performance-section {
+  margin-bottom: 16px;
+
+  padding: 18px;
+
+  border: 1px solid #dbe3ee;
+  border-radius: 17px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 4px 15px
+    rgba(15, 23, 42, 0.035);
+}
+
+
+/* =========================================================
+   PERFORMANCE HEADER
+========================================================= */
+
+.work-report-performance-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 18px;
+
+  margin-bottom: 14px;
+}
+
+
+.work-report-performance-heading
+> div:first-child
+> span {
+  display: none;
+}
+
+
+.work-report-performance-heading h2 {
+  margin: 0;
+
+  color: #0f172a;
+
+  font-size: 22px;
+  line-height: 1.15;
+
+  font-weight: 800;
+
+  letter-spacing: -0.035em;
+}
+
+
+.work-report-performance-heading p {
+  margin: 4px 0 0;
+
+  color: #64748b;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+
+.work-report-performance-period {
+  flex-shrink: 0;
+
+  padding: 7px 11px;
+
+  border: 1px solid #dbe3ee;
+  border-radius: 999px;
+
+  background: #f8fafc;
+
+  color: #64748b;
+
+  font-size: 9px;
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   PERFORMANCE KPI GRID
+========================================================= */
+
+.work-report-performance-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      4,
+      minmax(0, 1fr)
+    );
+
+  gap: 12px;
+
+  margin-bottom: 14px;
+}
+
+
+/* =========================================================
+   KPI CARDS
+========================================================= */
+
+.work-report-performance-card {
+  min-width: 0;
+
+  padding: 12px 14px;
+
+  border: 1px solid #dbe3ee;
+  border-radius: 14px;
+
+  background: #ffffff;
+
+  box-shadow:
+    none;
+}
+
+
+/* Header icon and percentage */
+
+.work-report-performance-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 8px;
+
+  margin-bottom: 9px;
+}
+
+
+/* =========================================================
+   KPI ICON
+========================================================= */
+
+.work-report-performance-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  height: 34px;
+
+  border-radius: 10px;
+
+  font-size: 14px;
+  font-weight: 900;
+}
+
+
+.work-report-performance-icon.views {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+
+.work-report-performance-icon.calls {
+  background: #ecfdf5;
+  color: #16a34a;
+}
+
+
+.work-report-performance-icon.website {
+  background: #eff6ff;
+  color: #0284c7;
+}
+
+
+.work-report-performance-icon.directions {
+  background: #fff7ed;
+  color: #f59e0b;
+}
+
+
+/* =========================================================
+   KPI VALUES
+========================================================= */
+
+.work-report-performance-label {
+  display: block;
+
+  margin-bottom: 2px;
+
+  color: #64748b;
+
+  font-size: 10px;
+  font-weight: 700;
+}
+
+
+.work-report-performance-card > strong {
+  display: block;
+
+  margin-bottom: 2px;
+
+  color: #0f172a;
+
+  font-size: 24px;
+  line-height: 1;
+
+  font-weight: 800;
+
+  letter-spacing: -0.035em;
+}
+
+
+.work-report-performance-card > p {
+  margin: 4px 0 0;
+
+  color: #94a3b8;
+
+  font-size: 9px;
+  font-weight: 600;
+}
+
+
+/* =========================================================
+   CHANGE INDICATORS
+========================================================= */
+
+.work-report-change {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 4px 7px;
+
+  border-radius: 999px;
+
+  font-size: 9px;
+  font-weight: 800;
+
+  white-space: nowrap;
+}
+
+
+.work-report-change.up {
+  background: #ecfdf5;
+  color: #16a34a;
+}
+
+
+.work-report-change.down {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+
+.work-report-change.neutral {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+
+/* =========================================================
+   ANALYTICS GRID
+========================================================= */
+
+.work-report-analytics-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      2,
+      minmax(0, 1fr)
+    );
+
+  gap: 14px;
+}
+
+
+/* =========================================================
+   CHART CARD
+========================================================= */
+
+.work-report-chart-card {
+  min-width: 0;
+
+  margin: 0;
+
+  padding: 14px;
+
+  border: 1px solid #dbe3ee;
+  border-radius: 14px;
+
+  background: #ffffff;
+
+  box-shadow: none;
+}
+
+
+/* =========================================================
+   CHART HEADER
+========================================================= */
+
+.work-report-chart-header {
+  display: block;
+
+  margin-bottom: 10px;
+}
+
+
+.work-report-chart-header
+> div:first-child
+> span {
+  display: none;
+}
+
+
+.work-report-chart-header h3 {
+  margin: 0;
+
+  color: #0f172a;
+
+  font-size: 16px;
+  line-height: 1.2;
+
+  font-weight: 800;
+
+  letter-spacing: -0.02em;
+}
+
+
+.work-report-chart-header p {
+  margin: 3px 0 0;
+
+  color: #64748b;
+
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+
+/* =========================================================
+   VISIBILITY TABS
+========================================================= */
+
+.work-report-chart-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+
+  width: 100%;
+
+  gap: 6px;
+
+  margin-top: 9px;
+}
+
+
+.work-report-chart-tabs button {
+  flex: 1;
+
+  min-width: 0;
+  min-height: 30px;
+
+  padding: 0 6px;
+
+  border: 1px solid #dbe3ee;
+  border-radius: 999px;
+
+  background: #ffffff;
+
+  color: #64748b;
+
+  font-size: 9px;
+  font-weight: 700;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+
+.work-report-chart-tabs button:hover {
+  border-color: #93c5fd;
+  color: #2563eb;
+}
+
+
+.work-report-chart-tabs button.active {
+  border-color: #3b82f6;
+
+  background: #eff6ff;
+
+  color: #2563eb;
+}
+
+
+/* =========================================================
+   CHART AREA
+========================================================= */
+
+.work-report-chart-box {
+  width: 100%;
+
+  min-height: 230px;
+
+  overflow: hidden;
+}
+
+
+.work-report-chart-box.compact {
+  min-height: 230px;
+}
+
+
+/* =========================================================
+   RECHARTS
+========================================================= */
+
+.work-report-chart-card
+.recharts-default-tooltip {
+  padding: 8px 10px !important;
+
+  border: 1px solid #dbe3ee !important;
+  border-radius: 10px !important;
+
+  background: #ffffff !important;
+
+  box-shadow:
+    0 6px 18px
+    rgba(15, 23, 42, 0.08) !important;
+}
+
+
+.work-report-chart-card
+.recharts-tooltip-label {
+  margin-bottom: 3px !important;
+
+  color: #64748b !important;
+
+  font-size: 9px !important;
+  font-weight: 700 !important;
+}
+
+
+.work-report-chart-card
+.recharts-tooltip-item {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+}
+
+
+/* =========================================================
+   VISIBILITY FOOTER
+========================================================= */
+
+.work-report-chart-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 16px;
+
+  margin-top: 8px;
+
+  padding-top: 10px;
+
+  border-top: 1px solid #eef2f7;
+}
+
+
+.work-report-chart-footer span {
+  display: block;
+
+  margin-bottom: 2px;
+
+  color: #94a3b8;
+
+  font-size: 8px;
+  font-weight: 700;
+
+  letter-spacing: 0.04em;
+
+  text-transform: uppercase;
+}
+
+
+.work-report-chart-footer strong {
+  display: block;
+
+  color: #0f172a;
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+
+/* =========================================================
+   CUSTOMER ACTION BREAKDOWN
+========================================================= */
+
+.work-report-action-breakdown {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      3,
+      minmax(0, 1fr)
+    );
+
+  gap: 7px;
+
+  margin-top: 8px;
+
+  padding-top: 10px;
+
+  border-top: 1px solid #eef2f7;
+}
+
+
+.work-report-action-breakdown > div {
+  padding: 7px;
+
+  border-radius: 9px;
+
+  background: #f8fafc;
+
+  text-align: center;
+}
+
+
+.work-report-action-breakdown span {
+  display: block;
+
+  margin-bottom: 2px;
+
+  color: #64748b;
+
+  font-size: 8px;
+  font-weight: 700;
+}
+
+
+.work-report-action-breakdown strong {
+  color: #0f172a;
+
+  font-size: 13px;
+  font-weight: 800;
+}
+
+
+/* =========================================================
+   TOTAL CUSTOMER ACTIONS
+========================================================= */
+
+.work-report-customer-actions-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 18px;
+
+  margin-top: 14px;
+
+  padding: 11px 14px;
+
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+
+  background: #f0fdf4;
+}
+
+
+.work-report-customer-actions-strip > div {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+}
+
+
+.work-report-customer-actions-strip
+span:first-child {
+  color: #334155;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+
+.work-report-customer-actions-strip strong {
+  color: #0f172a;
+
+  font-size: 20px;
+  font-weight: 800;
+}
+
+
+.work-report-change.large {
+  font-size: 9px;
+}
+
+
+/* =========================================================
+   ACTIVITY SECTION
+========================================================= */
+
+.work-report-activity-section {
+  padding: 18px;
+
+  border: 1px solid #dbe3ee;
+  border-radius: 17px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 4px 15px
+    rgba(15, 23, 42, 0.035);
+}
+
+
+/* =========================================================
+   ACTIVITY HEADER
+========================================================= */
+
+.work-report-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 18px;
+
+  margin-bottom: 12px;
+}
+
+
+.work-report-section-heading
+> div:first-child
+> span {
+  display: none;
+}
+
+
+.work-report-section-heading h2 {
+  margin: 0;
+
+  color: #0f172a;
+
+  font-size: 21px;
+  line-height: 1.15;
+
+  font-weight: 800;
+
+  letter-spacing: -0.03em;
+}
+
+
+.work-report-section-heading p {
+  margin: 3px 0 0;
+
+  color: #64748b;
+
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+
+.work-report-result-count {
+  flex-shrink: 0;
+
+  padding: 6px 10px;
+
+  border: 1px solid #dbe3ee;
+  border-radius: 999px;
+
+  background: #ffffff;
+
+  color: #475569;
+
+  font-size: 9px;
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   ACTIVITY CARD
+========================================================= */
+
+.work-report-activity-card {
+  position: relative;
+
+  margin-bottom: 8px;
+
+  padding: 11px 13px;
+
+  overflow: hidden;
+
+  border: 1px solid #dbe3ee;
+  border-radius: 13px;
+
+  background: #ffffff;
+
+  box-shadow: none;
+}
+
+
+.work-report-activity-card:last-child {
+  margin-bottom: 0;
+}
+
+
+.work-report-activity-card::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  width: 3px;
+  height: 100%;
+}
+
+
+.work-report-activity-card.post::before {
+  background: #3b82f6;
+}
+
+
+.work-report-activity-card.review::before {
+  background: #f59e0b;
+}
+
+
+.work-report-activity-card.poster::before {
+  background: #16a34a;
+}
+
+
+/* =========================================================
+   ACTIVITY TOP
+========================================================= */
+
+.work-report-activity-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 14px;
+}
+
+
+.work-report-activity-type {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  min-width: 0;
+}
+
+
+.work-report-type-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 36px;
+  height: 36px;
+
+  border-radius: 10px;
+
+  font-size: 15px;
+  font-weight: 900;
+}
+
+
+.work-report-type-icon.post {
+  background: #eff6ff;
+  color: #0284c7;
+}
+
+
+.work-report-type-icon.review {
+  background: #fff7ed;
+  color: #f59e0b;
+}
+
+
+.work-report-type-icon.poster {
+  background: #ecfdf5;
+  color: #16a34a;
+}
+
+
+.work-report-activity-type > div {
+  min-width: 0;
+}
+
+
+.work-report-activity-type
+span:not(.work-report-type-icon) {
+  display: block;
+
+  margin-bottom: 1px;
+
+  color: #64748b;
+
+  font-size: 8px;
+  font-weight: 800;
+
+  letter-spacing: 0.05em;
+
+  text-transform: uppercase;
+}
+
+
+.work-report-activity-type h3 {
+  margin: 0;
+
+  overflow: hidden;
+
+  color: #0f172a;
+
+  font-size: 13px;
+  line-height: 1.25;
+
+  font-weight: 800;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   ACTIVITY RIGHT SIDE
+========================================================= */
+
+.work-report-activity-actions {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  flex-shrink: 0;
+}
+
+
+.work-report-activity-date {
+  color: #64748b;
+
+  font-size: 9px;
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   ACCORDION BUTTON
+========================================================= */
+
+.work-report-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 31px;
+  height: 31px;
+
+  padding: 0;
+
+  border: 1px solid #dbe3ee;
+  border-radius: 9px;
+
+  background: #ffffff;
+
+  color: #64748b;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.18s ease,
+    color 0.18s ease,
+    background 0.18s ease;
+}
+
+
+.work-report-toggle-btn:hover {
+  border-color: #93c5fd;
+
+  background: #eff6ff;
+
+  color: #2563eb;
+}
+
+
+.work-report-toggle-btn svg {
+  width: 15px;
+  height: 15px;
+
+  transition:
+    transform 0.22s ease;
+}
+
+
+.work-report-toggle-btn.open svg {
+  transform: rotate(180deg);
+}
+
+
+/* =========================================================
+   EXPANDED CONTENT
+========================================================= */
+
+.work-report-expanded-content {
+  animation:
+    workReportExpand
+    0.2s ease;
+}
+
+
+@keyframes workReportExpand {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+.work-report-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 6px;
+
+  margin-top: 10px;
+}
+
+
+.work-report-status,
+.work-report-source {
+  display: inline-flex;
+  align-items: center;
+
+  min-height: 23px;
+
+  padding: 0 8px;
+
+  border-radius: 999px;
+
+  font-size: 8px;
+  font-weight: 800;
+
+  text-transform: uppercase;
+}
+
+
+.work-report-status {
+  background: #ecfdf5;
+  color: #15803d;
+}
+
+
+.work-report-source {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+
+/* =========================================================
+   POSTER DETAILS
+========================================================= */
+
+.work-report-poster-layout {
+  display: grid;
+
+  grid-template-columns:
+    180px
+    minmax(0, 1fr);
+
+  gap: 14px;
+
+  margin-top: 12px;
+}
+
+
+.work-report-poster-preview {
+  width: 100%;
+
+  overflow: hidden;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+
+  background: #f8fafc;
+
+  aspect-ratio: 1 / 1;
+}
+
+
+.work-report-poster-preview img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+
+.work-report-poster-details {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  min-width: 0;
+}
+
+
+.work-report-detail-block {
+  padding: 10px 11px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  background: #f8fafc;
+}
+
+
+.work-report-detail-block span {
+  display: block;
+
+  margin-bottom: 4px;
+
+  color: #94a3b8;
+
+  font-size: 8px;
+  font-weight: 800;
+
+  text-transform: uppercase;
+}
+
+
+.work-report-detail-block strong {
+  color: #0f172a;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+
+.work-report-detail-block p {
+  margin: 0;
+
+  color: #475569;
+
+  font-size: 10px;
+  line-height: 1.55;
+
+  white-space: pre-line;
+}
+
+
+/* =========================================================
+   REVIEW DETAILS
+========================================================= */
+
+.work-report-review-layout {
+  margin-top: 12px;
+}
+
+
+.work-report-reviewer-row {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  margin-bottom: 9px;
+}
+
+
+.work-report-reviewer-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  height: 34px;
+
+  border-radius: 50%;
+
+  background: #eff6ff;
+
+  color: #2563eb;
+
+  font-size: 12px;
+  font-weight: 800;
+}
+
+
+.work-report-reviewer-row strong {
+  color: #0f172a;
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+
+.work-report-stars {
+  margin-top: 1px;
+
+  color: #f59e0b;
+
+  font-size: 11px;
+}
+
+
+.work-report-review-box {
+  margin-bottom: 7px;
+
+  padding: 10px 11px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  background: #f8fafc;
+}
+
+
+.work-report-review-box.reply {
+  background: #f8fbff;
+
+  border-color: #dbeafe;
+}
+
+
+.work-report-review-box span {
+  display: block;
+
+  margin-bottom: 4px;
+
+  color: #94a3b8;
+
+  font-size: 8px;
+  font-weight: 800;
+
+  text-transform: uppercase;
+}
+
+
+.work-report-review-box p {
+  margin: 0;
+
+  color: #475569;
+
+  font-size: 10px;
+  line-height: 1.55;
+
+  white-space: pre-line;
+}
+
+
+/* =========================================================
+   GOOGLE LINK
+========================================================= */
+
+.work-report-google-link {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  width: fit-content;
+
+  color: #2563eb;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  text-decoration: none;
+}
+
+
+.work-report-google-link:hover {
+  text-decoration: underline;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.work-report-empty {
+  padding: 30px 18px;
+
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+
+  background: #f8fafc;
+
+  text-align: center;
+}
+
+
+.work-report-empty strong {
+  display: block;
+
+  color: #0f172a;
+
+  font-size: 13px;
+  font-weight: 800;
+}
+
+
+.work-report-empty p {
+  margin: 5px 0 0;
+
+  color: #64748b;
+
+  font-size: 10px;
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1180px) {
+
+  .work-report-filter-grid {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
+  }
+
+
+  .work-report-load-btn {
+    width: 100%;
+  }
+
+
+  .work-report-summary-grid,
+  .work-report-performance-grid {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
+  }
+
+}
+
+
+/* =========================================================
+   SMALL DESKTOP / TABLET
+========================================================= */
+
+@media (max-width: 1050px) {
+
+  .work-report-analytics-grid {
+    grid-template-columns:
+      1fr;
+  }
+
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 760px) {
+
+  .client-work-report-page
+  .client-page-header h1 {
+    font-size: 28px;
+  }
+
+
+  .work-report-filter-card,
+  .work-report-performance-section,
+  .work-report-activity-section {
+    padding: 14px;
+
+    border-radius: 14px;
+  }
+
+
+  .work-report-filter-grid,
+  .work-report-summary-grid,
+  .work-report-performance-grid {
+    grid-template-columns:
+      1fr;
+  }
+
+
+  .work-report-performance-heading,
+  .work-report-section-heading {
+    align-items: flex-start;
+
+    flex-direction: column;
+  }
+
+
+  .work-report-performance-period {
+    align-self: flex-start;
+  }
+
+
+  .work-report-customer-actions-strip {
+    align-items: flex-start;
+
+    flex-direction: column;
+  }
+
+
+  .work-report-poster-layout {
+    grid-template-columns:
+      1fr;
+  }
+
+
+  .work-report-poster-preview {
+    max-width: 300px;
+  }
+
+
+  .work-report-activity-top {
+    align-items: flex-start;
+  }
+
+
+  .work-report-activity-actions {
+    margin-left: auto;
+  }
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 520px) {
+
+  .work-report-chart-tabs {
+    gap: 4px;
+  }
+
+
+  .work-report-chart-tabs button {
+    padding: 0 4px;
+
+    font-size: 8px;
+  }
+
+
+  .work-report-action-breakdown {
+    grid-template-columns:
+      repeat(
+        3,
+        minmax(0, 1fr)
+      );
+  }
+
+
+  .work-report-activity-date {
+    display: none;
+  }
+
+
+  .work-report-summary-card {
+    padding: 12px 14px;
+  }
+
+}

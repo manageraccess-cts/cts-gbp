@@ -25,6 +25,7 @@ import ClientVisibilityReach from "./pages/ClientVisibilityReach";
 import ClientCustomerActions from "./pages/ClientCustomerActions";
 import ClientSearchKeywords from "./pages/ClientSearchKeywords";
 import ClientDailyPerformance from "./pages/ClientDailyPerformance";
+import ClientWorkReport from "./pages/ClientWorkReport";
 import ClientServiceStatus from "./pages/ClientServiceStatus";
 import ClientSupport from "./pages/ClientSupport";
 import ClientMyAccount from "./pages/ClientMyAccount";
@@ -310,6 +311,16 @@ function App() {
         }
       />
 
+      <Route
+        path="/client/work-report"
+        element={
+          <ProtectedRoute allowedRole="client">
+            <ClientLayout>
+              <ClientWorkReport />
+            </ClientLayout>
+          </ProtectedRoute>
+        }
+      />
       <Route
         path="/client/support"
         element={
