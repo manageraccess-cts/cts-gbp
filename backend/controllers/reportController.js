@@ -24,6 +24,15 @@ const {
   "../services/pdfReportService"
 );
 
+const GeneratedPost =
+  require(
+    "../models/GeneratedPost"
+  );
+
+const GoogleReview =
+  require(
+    "../models/GoogleReview"
+  );
 
 // =====================================================
 // CHECK CLIENT BUSINESS ACCESS
@@ -420,6 +429,118 @@ const downloadClientPdfReport =
             Number(month),
         });
 
+        // ===============================================
+// WORK COMPLETED THIS MONTH
+// ===============================================
+
+const selectedYear =
+  Number(year);
+
+const selectedMonth =
+  Number(month);
+
+
+const monthText =
+  String(
+    selectedMonth
+  ).padStart(
+    2,
+    "0"
+  );
+
+
+const nextMonth =
+  selectedMonth === 12
+    ? 1
+    : selectedMonth + 1;
+
+
+const nextYear =
+  selectedMonth === 12
+    ? selectedYear + 1
+    : selectedYear;
+
+
+const nextMonthText =
+  String(
+    nextMonth
+  ).padStart(
+    2,
+    "0"
+  );
+
+
+const monthStart =
+  new Date(
+    `${selectedYear}-${monthText}-01T00:00:00.000+05:30`
+  );
+
+
+const nextMonthStart =
+  new Date(
+    `${nextYear}-${nextMonthText}-01T00:00:00.000+05:30`
+  );
+
+
+const [
+  postsPublished,
+  reviewsReplied,
+] =
+  await Promise.all([
+
+    GeneratedPost.countDocuments({
+      clientId:
+        client.clientId,
+
+      "googlePost.postedAt": {
+        $gte:
+          monthStart,
+
+        $lt:
+          nextMonthStart,
+      },
+
+      "googlePost.postName": {
+        $exists:
+          true,
+
+        $nin: [
+          "",
+          null,
+        ],
+      },
+    }),
+
+
+    GoogleReview.countDocuments({
+      clientId:
+        client.clientId,
+
+      "aiReply.status":
+        "posted",
+
+      "aiReply.postedAt": {
+        $gte:
+          monthStart,
+
+        $lt:
+          nextMonthStart,
+      },
+    }),
+
+  ]);
+
+
+const workSummary = {
+  postsPublished,
+
+  reviewsReplied,
+
+  totalWorkDone:
+    postsPublished +
+    reviewsReplied,
+};
+
 
       if (
         dashboardData
@@ -450,6 +571,8 @@ const downloadClientPdfReport =
           dashboardData.topKeywords ||
           [],
 
+        workSummary,
+
         year:
           Number(year),
 
@@ -457,15 +580,26 @@ const downloadClientPdfReport =
           Number(month),
       });
     } catch (error) {
-      res
-        .status(500)
-        .json({
-          message:
-            "Failed to generate PDF report",
+      console.error(
+        "PDF REPORT ERROR:",
+        error
+      );
 
-          error:
-            error.message,
-        });
+      if (
+        !res.headersSent
+      ) {
+        return res
+          .status(500)
+          .json({
+            message:
+              "Failed to generate PDF report",
+
+            error:
+              error.message,
+          });
+      }
+
+      res.end();
     }
   };
 
