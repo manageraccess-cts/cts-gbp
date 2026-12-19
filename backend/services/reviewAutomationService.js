@@ -168,7 +168,6 @@ const getIndiaDayName = (
   ).format(date);
 };
 
-
 // =====================================================
 // GET TODAY'S REVIEW AUTOMATION CLIENTS
 // =====================================================
@@ -179,18 +178,26 @@ const getTodayEligibleReviewClients =
   } = {}) => {
 
     const today =
-      getIndiaDayName(date);
+      getIndiaDayName(
+        date
+      );
+
 
     const expiryReferenceDate =
-      new Date(date);
+      new Date(
+        date
+      );
 
 
     const clients =
       await CtsClient.find({
-        clientStatus: "active",
+        clientStatus:
+          "active",
 
-        serviceStatus: "active",
+        serviceStatus:
+          "active",
 
+        // Service must not be expired
         $or: [
           {
             serviceExpiryDate:
@@ -212,29 +219,43 @@ const getTodayEligibleReviewClients =
           },
         ],
 
-        apiConnected: true,
+        apiConnected:
+          true,
 
         googleAccountName: {
-          $exists: true,
-          $nin: ["", null],
+          $exists:
+            true,
+
+          $nin: [
+            "",
+            null,
+          ],
         },
 
         googleLocationName: {
-          $exists: true,
-          $nin: ["", null],
+          $exists:
+            true,
+
+          $nin: [
+            "",
+            null,
+          ],
         },
 
         googleLocationId: {
-          $exists: true,
-          $nin: ["", null],
+          $exists:
+            true,
+
+          $nin: [
+            "",
+            null,
+          ],
         },
 
         "services.reviewReplyManagement":
           true,
-
-        "postingSettings.postDay":
-          today,
       })
+
         .select(
           [
             "clientId",
@@ -247,22 +268,29 @@ const getTodayEligibleReviewClients =
             "clientStatus",
             "serviceStatus",
             "services.reviewReplyManagement",
-            "postingSettings.postDay",
-          ].join(" ")
+          ].join(
+            " "
+          )
         )
+
         .sort({
-          clientId: 1,
+          clientId:
+            1,
         })
+
         .lean();
 
 
     return {
-      day: today,
-      count: clients.length,
+      day:
+        today,
+
+      count:
+        clients.length,
+
       clients,
     };
   };
-
 
 // =====================================================
 // SYNC REVIEWS FOR TODAY'S ELIGIBLE CLIENTS
